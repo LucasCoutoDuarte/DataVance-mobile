@@ -1,0 +1,19 @@
+# Compilação
+*.o
+*.exe
+bin/
+build/
+build_tools/
+.gradle/
+.cxx/
+*.apk
+*.aab
+
+# Próprios de cada máquina
+local.properties
+.idea/
+*.iml
+
+# Chaves de assinatura
+*.jks
+*.keystore
