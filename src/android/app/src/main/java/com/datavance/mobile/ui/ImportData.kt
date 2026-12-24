@@ -1,5 +1,6 @@
 package com.datavance.mobile.ui
 
+import com.datavance.mobile.core.tr
 import android.content.ContentResolver
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -42,14 +43,14 @@ import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
 import java.io.InputStream
 
-/** What the screen needs from the file: the whole table, one column of values, or an X and a Y column. */
-enum class ImportKind { Table, Values, Pairs }
+/** What the screen needs from the file: the chosen columns, or an X and a Y column. */
+enum class ImportKind { Table, Pairs }
 
 private const val XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 /** Opens the phone's file picker (which also lists Google Drive), then lets the user choose sheet and columns. */
 @Composable
-fun ImportButton(kind: ImportKind, onError: (String) -> Unit, onImport: (text: String, name: String) -> Unit) {
+fun ImportButton(kind: ImportKind, onError: (String) -> Unit, onImport: (text: String) -> Unit) {
     val scope = rememberCoroutineScope()
     val resolver = LocalContext.current.contentResolver
     var busy by remember { mutableStateOf(false) }
@@ -64,9 +65,9 @@ fun ImportButton(kind: ImportKind, onError: (String) -> Unit, onImport: (text: S
             } catch (e: CancellationException) {
                 throw e
             } catch (e: CalcException) {
-                onError(e.message ?: "Não foi possível abrir o arquivo.")
+                onError(e.message ?: tr("Não foi possível abrir o arquivo.", "The file could not be opened.", "No fue posible abrir el archivo."))
             } catch (e: Exception) {
-                onError("Não foi possível abrir o arquivo. Se ele estiver na nuvem, baixe-o no celular e tente de novo.")
+                onError(tr("Não foi possível abrir o arquivo. Se ele estiver na nuvem, baixe-o no celular e tente de novo.", "The file could not be opened. If it is in the cloud, download it to the phone and try again.", "No fue posible abrir el archivo. Si está en la nube, descárguelo en el teléfono e intente de nuevo."))
             } finally {
                 busy = false
             }
@@ -78,13 +79,13 @@ fun ImportButton(kind: ImportKind, onError: (String) -> Unit, onImport: (text: S
         if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
         else Icon(Icons.Outlined.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text("Abrir arquivo (Excel, CSV ou TXT)")
+        Text(tr("Abrir arquivo (Excel, CSV ou TXT)", "Open file (Excel, CSV or TXT)", "Abrir archivo (Excel, CSV o TXT)"))
     }
 
     sheets?.let { list ->
-        ImportDialog(kind, list, onDismiss = { sheets = null }) { text, name ->
+        ImportDialog(kind, list, onDismiss = { sheets = null }) { text ->
             sheets = null
-            onImport(text, name)
+            onImport(text)
         }
     }
 }
@@ -98,36 +99,34 @@ private fun open(resolver: ContentResolver, uri: Uri): InputStream =
     } ?: throw FileNotFoundException()
 
 @Composable
-private fun ImportDialog(kind: ImportKind, sheets: List<Sheet>, onDismiss: () -> Unit, onImport: (String, String) -> Unit) {
+private fun ImportDialog(kind: ImportKind, sheets: List<Sheet>, onDismiss: () -> Unit, onImport: (String) -> Unit) {
     var sheet by remember { mutableStateOf(sheets.first()) }
     val numeric = sheet.numericColumns
     var chosen by remember(sheet) {
         mutableStateOf(
             when (kind) {
                 ImportKind.Table -> (0 until sheet.columns).toList()
-                ImportKind.Values -> numeric.take(1)
                 ImportKind.Pairs -> numeric.take(2)
             },
         )
     }
     val ready = when (kind) {
-        ImportKind.Table -> chosen.size >= 2
-        ImportKind.Values -> chosen.size == 1
+        ImportKind.Table -> chosen.isNotEmpty()
         ImportKind.Pairs -> chosen.size == 2
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Importar dados") },
+        title = { Text(tr("Importar dados", "Import data", "Importar datos")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (sheets.size > 1) {
-                    Text("Planilha", style = MaterialTheme.typography.labelLarge)
+                    Text(tr("Planilha", "Sheet", "Hoja"), style = MaterialTheme.typography.labelLarge)
                     ChipChoice(sheets, sheet, { it.name }) { sheet = it }
                 }
                 when {
                     kind == ImportKind.Table -> {
-                        Text("Colunas a usar", style = MaterialTheme.typography.labelLarge)
+                        Text(tr("Colunas a usar", "Columns to use", "Columnas a usar"), style = MaterialTheme.typography.labelLarge)
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(sheet.columns) { i ->
                                 FilterChip(
@@ -138,22 +137,18 @@ private fun ImportDialog(kind: ImportKind, sheets: List<Sheet>, onDismiss: () ->
                             }
                         }
                     }
-                    numeric.size < (if (kind == ImportKind.Pairs) 2 else 1) ->
-                        Text("Não encontrei colunas numéricas suficientes. Deixe um só cabeçalho no topo e números abaixo dele.")
-                    kind == ImportKind.Values -> {
-                        Text("Coluna da variável", style = MaterialTheme.typography.labelLarge)
-                        ChipChoice(numeric, chosen.first(), sheet::columnName) { chosen = listOf(it) }
-                    }
+                    numeric.size < 2 ->
+                        Text(tr("Não encontrei colunas numéricas suficientes. Deixe um só cabeçalho no topo e números abaixo dele.", "Not enough numeric columns found. Keep a single header on top and numbers below it.", "No encontré suficientes columnas numéricas. Deje un solo encabezado arriba y números debajo."))
                     else -> {
-                        Text("X (dose, época…)", style = MaterialTheme.typography.labelLarge)
+                        Text(tr("X (dose, época…)", "X (rate, time…)", "X (dosis, época…)"), style = MaterialTheme.typography.labelLarge)
                         ChipChoice(numeric, chosen[0], sheet::columnName) { chosen = listOf(it, chosen[1]) }
-                        Text("Y (resposta)", style = MaterialTheme.typography.labelLarge)
+                        Text(tr("Y (resposta)", "Y (response)", "Y (respuesta)"), style = MaterialTheme.typography.labelLarge)
                         ChipChoice(numeric, chosen[1], sheet::columnName) { chosen = listOf(chosen[0], it) }
                     }
                 }
                 if (chosen.isNotEmpty()) {
-                    Text("Prévia (${sheet.dataRows.size} linhas de dados)", style = MaterialTheme.typography.labelLarge)
-                    DataTable(chosen.map(sheet::columnName), sheet.dataRows.take(4).map { r -> chosen.map { r[it] } }, firstColumnWidth = 90)
+                    Text(tr("Prévia (${sheet.dataRows.size} linhas de dados)", "Preview (${sheet.dataRows.size} rows of data)", "Vista previa (${sheet.dataRows.size} filas de datos)"), style = MaterialTheme.typography.labelLarge)
+                    DataTable(chosen.map(sheet::columnName), sheet.dataRows.take(4).map { r -> chosen.map { r[it] } })
                 }
             }
         },
@@ -162,13 +157,12 @@ private fun ImportDialog(kind: ImportKind, sheets: List<Sheet>, onDismiss: () ->
                 enabled = ready,
                 onClick = {
                     when (kind) {
-                        ImportKind.Table -> onImport(sheet.toText(chosen), "")
-                        ImportKind.Values -> onImport(sheet.toText(chosen, withHeader = false), if (sheet.hasHeader) sheet.columnName(chosen[0]) else "")
-                        ImportKind.Pairs -> onImport(sheet.pairsText(chosen[0], chosen[1]), "")
+                        ImportKind.Table -> onImport(sheet.toText(chosen))
+                        ImportKind.Pairs -> onImport(sheet.pairsText(chosen[0], chosen[1]))
                     }
                 },
-            ) { Text("Importar") }
+            ) { Text(tr("Importar", "Import", "Importar")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancelar", "Cancel", "Cancelar")) } },
     )
 }

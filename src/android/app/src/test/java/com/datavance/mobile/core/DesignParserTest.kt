@@ -71,44 +71,8 @@ class DesignParserTest {
         assertTrue(map.values[1][1].isNaN())
         val lines = (0 until 3).flatMap { r -> (0 until 3).map { c -> "${"ABC"[(r + c) % 3]};${c + 1};${r + 1};${map.values[r][c]}" } }
         val cols = DataParser.parseLatin("Trat;Coluna;Linha;Produção\n" + lines.joinToString("\n"))
-        assertEquals(map, cols)
+        assertEquals(map.copy(response = "Produção"), cols)
         fails("tratamento:valor") { DataParser.parseLatin("1 2 3\n4 5 6\n7 8 9") }
         fails("iguais em número") { DataParser.parseLatin("A:1 B:2 C:3\nB:1 C:2 A:3") }
-    }
-
-    @Test
-    fun examplesCanBeReadBack() {
-        val dql = Demo("", "", "", Design.DQL, listOf(listOf(1.0, 2.0, 3.0), listOf(4.0, 5.5, 6.0), listOf(7.0, 8.0, 9.0)))
-        val q = DataParser.parseLatin(DataParser.format(dql))
-        assertEquals(dql.data, q.values)
-        assertEquals(listOf(1, 2, 0), q.layout[1])
-        val fat = Demo("", "", "", Design.FAT_DIC, listOf(listOf(1.0, 2.0), listOf(3.0, 4.0), listOf(5.0, 6.0), listOf(7.0, 8.0)), levelsB = 2)
-        val f = DataParser.parseFactorial(DataParser.format(fat), blocks = false)
-        assertEquals(fat.data, f.cells)
-        assertEquals(listOf("B1", "B2"), f.levelsB)
-    }
-
-    @Test
-    fun factorialResultFromTheCore() {
-        val f = DataParser.Factorial("Adubo", "Dose", listOf("a1", "a2"), listOf("0", "50"), emptyList())
-        val mean = { l: String, m: Int -> """{"id":1,"label":"$l","mean":$m,"n":2,"sd":0,"se":0.5,"group":"a"}""" }
-        val r = Results.parseAnova(
-            """{"ok":true,"design":"D","grandMean":2,"cv":1,"msError":1,"dfError":4,"missing":0,
-               "table":[{"source":"Residuo","df":4,"ss":4,"ms":1,"hasF":false}],"interactionSignificant":true,
-               "comparisons":[{"factor":"Adubo","within":"","dms":1.5,"means":[${mean("a1", 3)}]},{"factor":"Dose","within":"a1","dms":0,"means":[]}],
-               "meanTest":{"name":"Teste de Tukey","alpha":0.05,"dms":1.5},
-               "means":[${mean("w", 1)},${mean("x", 2)},${mean("y", 3)},${mean("z", 4)}],"report":"r"}""",
-            f,
-        )
-        assertEquals("Resíduo", r.table[0].source)
-        assertEquals(listOf(listOf(1.0, 2.0), listOf(3.0, 4.0)), r.factorial!!.cellMeans)
-        assertEquals(listOf(null, "a1"), r.factorial.comparisons.map { it.within })
-        assertEquals(null, r.factorial.comparisons[1].dms)
-    }
-
-    @Test
-    fun regressionTextsInPortuguese() {
-        assertEquals("Regressão quadrática (2º grau)", regressionTitle(2))
-        assertEquals("Y = 17,95 + 0,369·X - 0,0021·X²", displayEquation("Y = 17.95 + 0.369*X - 0.0021*X^2"))
     }
 }

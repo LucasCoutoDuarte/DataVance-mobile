@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The AI assistant can use a server on the computer of the user (LM Studio, Ollama), which has no https.
+     Addresses there cannot be listed beforehand; ai/AiClient.kt refuses plain http outside the local network. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">googleapis.com</domain>
+    </domain-config>
+</network-security-config>

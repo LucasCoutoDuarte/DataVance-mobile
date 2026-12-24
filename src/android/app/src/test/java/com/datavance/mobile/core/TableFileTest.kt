@@ -60,7 +60,7 @@ class TableFileTest {
     @Test
     fun columnsChosenForEachScreen() {
         val s = read("Bloco;Dose;Produção\n1;0;20\n1;50;NA\n1;100;31,5")
-        assertEquals("0\t20\n100\t31,5", s.pairsText(1, 2))
+        assertEquals("Dose\tProdução\n0\t20\n100\t31,5", s.pairsText(1, 2))
         assertEquals("20\nNA\n31,5", s.toText(listOf(2), withHeader = false))
         assertEquals(listOf(20.0, 31.5), DataParser.parseValues(s.toText(listOf(2), withHeader = false)))
         assertEquals("Dose\tProdução\n0\t20\n50\tNA\n100\t31,5", s.toText(listOf(1, 2)))

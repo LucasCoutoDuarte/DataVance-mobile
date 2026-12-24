@@ -34,10 +34,9 @@ class DataParserTest {
     }
 
     @Test
-    fun pairsSkipHeader() {
-        val (x, y) = DataParser.parsePairs("Dose;Produção\n0;20\n50;31,5")
-        assertEquals(listOf(0.0, 50.0), x)
-        assertEquals(listOf(20.0, 31.5), y)
+    fun headerIsRecognized() {
+        assertTrue(DataParser.hasHeader("# nota\nDose;Produção\n0;20"))
+        assertTrue(!DataParser.hasHeader("0 20\n50 31"))
     }
 
     @Test(expected = CalcException::class)

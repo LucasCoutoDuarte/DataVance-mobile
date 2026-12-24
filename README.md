@@ -1,12 +1,12 @@
 # DataVance Mobile
 
-App Android para análise estatística de experimentos: ANOVA, testes de médias, regressão e estatística descritiva, direto no celular e em português. Os cálculos são feitos no próprio aparelho, pelo mesmo motor em C++ da versão DataVance para Windows.
+App Android para análise estatística de experimentos, direto no celular, em português, inglês e espanhol. Os cálculos são feitos no próprio aparelho, pelo mesmo motor em C++ da versão DataVance para Windows.
 
-> **Situação:** versão 0.3.0, em testes. Ainda não está na Play Store.
+> **Situação:** versão 0.4.0, em testes. Ainda não está na Play Store.
 
 ## Instalar no celular
 
-**[⬇ Baixar o APK (versão 0.3.0, 22 MB)](https://github.com/LucasCoutoDuarte/DataVance-mobile/raw/main/apk/DataVance-Mobile-0.3.0.apk)**
+**[⬇ Baixar o APK (versão 0.4.0, 27 MB)](https://github.com/LucasCoutoDuarte/DataVance-mobile/raw/main/apk/DataVance-Mobile-0.4.0.apk)**
 
 1. Abra esta página no celular (Android 8.0 ou mais novo) e toque no link acima.
 2. Abra o arquivo baixado. Se o Android pedir, permita que o navegador instale apps.
@@ -16,13 +16,17 @@ Esta é uma versão de teste. O login com o Google só funciona, por enquanto, p
 
 ## O que o app faz
 
-- **ANOVA:** inteiramente casualizado (DIC), blocos ao acaso (DBC), quadrado latino (DQL) e fatorial A×B em DIC ou DBC, com desdobramento da interação.
-- **Testes de médias:** Tukey, Scott-Knott, Duncan, SNK, t (DMS), Bonferroni, Scheffé, Waller-Duncan e Games-Howell (só no DIC), a 5% ou 1%.
-- **Pressupostos:** Shapiro-Wilk dos resíduos e Levene.
-- **Regressão:** polinômios de 1º a 4º grau, com R², teste dos coeficientes, ponto de máximo ou mínimo e correlação de Pearson.
-- **Descritiva:** medidas-resumo, histograma e testes de normalidade.
-- **Dados:** abre `.xlsx`, `.csv` e `.txt`, aceita dados colados da planilha e usa vírgula decimal.
-- **Resultados:** compartilha o relatório e os gráficos, e salva as análises no Google Drive do próprio usuário.
+- **ANOVA:** 16 delineamentos, entre eles DIC, DBC, quadrado latino, fatorial duplo e triplo, parcelas subdivididas, medidas no tempo, análise conjunta e covariância.
+- **Testes de médias:** Tukey, Scott-Knott, Duncan, Dunnett, SNK, t, Bonferroni, Scheffé, Games-Howell e Waller-Duncan, a 5% ou 1%.
+- **Complementos:** contrastes, número de repetições, regressão nas doses e verificação dos pressupostos.
+- **Regressão:** polinomial, não linear e com platô.
+- **Não paramétricos:** Kruskal-Wallis, Mann-Whitney, Friedman, Bartlett e Cochran.
+- **Outras análises:** descritiva, correlação, componentes principais (PCA) e AHP.
+- **Croqui:** sorteia as parcelas e leva a planilha para a ANOVA.
+- **Dados:** abre `.xlsx`, `.csv` e `.txt`, aceita dados colados da planilha e faz transformações.
+- **Resultados:** relatório em Word ou texto, gráficos em PNG e análises salvas no Google Drive do próprio usuário.
+- **Manual** com busca e exemplos prontos.
+- **Assistente de IA** opcional, que escreve a interpretação do relatório. Usa um modelo no seu computador ou um provedor da internet, com a sua chave.
 
 O modo de organizar os dados para cada delineamento está em [src/android/README.md](src/android/README.md#como-organizar-os-dados).
 
@@ -53,17 +57,17 @@ O login com o Google só funciona em um APK cuja assinatura esteja registrada no
 ## Estrutura
 
 ```
-apk/            instalador do app
-src/
-├── core/       motor estatístico em C++, compartilhado com a versão Windows
-├── data/       conjuntos de dados de exemplo
-└── android/    app em Kotlin e Jetpack Compose, ponte JNI e testes
+apk/                    instalador do app
+src/android/
+├── native/             motor estatístico em C++, da versão Windows
+├── app/                app em Kotlin e Jetpack Compose e ponte JNI
+└── native-host-test/   teste do motor no computador
 ```
 
 ## Testes
 
 ```powershell
-.\gradlew.bat testDebugUnitTest      # leitura de dados e arquivos, Drive
+.\gradlew.bat testDebugUnitTest      # leitura de dados e arquivos, Drive e IA
 .\native-host-test\run.bat           # motor em C++, comparado com valores do R
 ```
 
@@ -71,7 +75,7 @@ O segundo comando precisa do `g++` (MinGW) no PATH.
 
 ## Privacidade
 
-Os dados são processados no celular. O Google Drive é opcional, e o app só enxerga nele os arquivos que ele mesmo criou.
+Os dados são processados no celular. O Google Drive é opcional, e o app só enxerga nele os arquivos que ele mesmo criou. O assistente de IA também é opcional: ao usá-lo com um provedor da internet, o relatório é enviado a ele, e o app pede permissão antes do primeiro envio. A chave fica cifrada no aparelho.
 
 ## Licença
 

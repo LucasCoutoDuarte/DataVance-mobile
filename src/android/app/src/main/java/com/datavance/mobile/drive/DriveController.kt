@@ -1,5 +1,6 @@
 package com.datavance.mobile.drive
 
+import com.datavance.mobile.core.tr
 import android.accounts.Account
 import android.app.Activity
 import android.content.Context
@@ -66,7 +67,7 @@ class DriveController(private val context: Context, private val scope: Coroutine
         val text = AnalysisFile.encode(title, saved)
         val created = withDrive { it.save("$title.txt", text) }
         files = files?.let { listOf(created) + it }
-        message = "Análise salva no Google Drive, na pasta DataVance."
+        message = tr("Análise salva no Google Drive, na pasta DataVance.", "Analysis saved to Google Drive, in the DataVance folder.", "Análisis guardado en Google Drive, en la carpeta DataVance.")
     }
 
     fun open(file: DriveFile, onOpen: (Analysis) -> Unit) = run {
@@ -102,9 +103,9 @@ class DriveController(private val context: Context, private val scope: Coroutine
             } catch (e: ApiException) {
                 message = explain(e)
             } catch (e: IOException) {
-                message = "Sem conexão com o Google Drive. Verifique a internet."
+                message = tr("Sem conexão com o Google Drive. Verifique a internet.", "No connection to Google Drive. Check the internet.", "Sin conexión con Google Drive. Verifique internet.")
             } catch (e: Exception) {
-                message = "Falha no Google Drive: ${e.message}"
+                message = tr("Falha no Google Drive: ${e.message}", "Google Drive failure: ${e.message}", "Falla en Google Drive: ${e.message}")
             } finally {
                 busy = false
             }
@@ -157,17 +158,17 @@ class DriveController(private val context: Context, private val scope: Coroutine
             }
         }
         if (DRIVE_FILE !in result.grantedScopes)
-            throw CalcException("Para salvar, marque a permissão do Google Drive na tela do Google.")
-        return result.accessToken ?: throw CalcException("O Google não liberou o acesso. Tente de novo.")
+            throw CalcException(tr("Para salvar, marque a permissão do Google Drive na tela do Google.", "To save, check the Google Drive permission on the Google screen.", "Para guardar, marque el permiso de Google Drive en la pantalla de Google."))
+        return result.accessToken ?: throw CalcException(tr("O Google não liberou o acesso. Tente de novo.", "Google did not grant access. Try again.", "Google no dio acceso. Intente de nuevo."))
     }
 
     private fun notRegistered(e: ApiException) =
         e.statusCode == CommonStatusCodes.DEVELOPER_ERROR || e.message.orEmpty().contains("28444")
 
     private fun explain(e: ApiException) = when {
-        notRegistered(e) -> "Este app ainda não está registrado no Google Cloud (pacote e SHA-1). Veja o guia GOOGLE_DRIVE.md."
-        e.statusCode == CommonStatusCodes.NETWORK_ERROR -> "Sem conexão com o Google. Verifique a internet."
-        else -> "O Google recusou o login (código ${e.statusCode})."
+        notRegistered(e) -> tr("Este app ainda não está registrado no Google Cloud (pacote e SHA-1). Veja o guia GOOGLE_DRIVE.md.", "This app is not registered in Google Cloud yet (package and SHA-1). See the GOOGLE_DRIVE.md guide.", "Esta app aún no está registrada en Google Cloud (paquete y SHA-1). Vea la guía GOOGLE_DRIVE.md.")
+        e.statusCode == CommonStatusCodes.NETWORK_ERROR -> tr("Sem conexão com o Google. Verifique a internet.", "No connection to Google. Check the internet.", "Sin conexión con Google. Verifique internet.")
+        else -> tr("O Google recusou o login (código ${e.statusCode}).", "Google refused the sign-in (code ${e.statusCode}).", "Google rechazó el inicio de sesión (código ${e.statusCode}).")
     }
 }
 

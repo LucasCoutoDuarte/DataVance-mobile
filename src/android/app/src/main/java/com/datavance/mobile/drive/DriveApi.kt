@@ -1,5 +1,6 @@
 package com.datavance.mobile.drive
 
+import com.datavance.mobile.core.tr
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -101,13 +102,13 @@ class DriveApi(private val token: String, private val base: String = "https://ww
             ""
         }
         val message = when {
-            code == 401 -> "O acesso ao Google expirou. Conecte a conta de novo."
-            reason == "accessNotConfigured" -> "A API do Google Drive não está ativada no projeto do Google Cloud."
-            reason == "storageQuotaExceeded" -> "Seu Google Drive está sem espaço."
-            code == 403 -> "O Google Drive recusou o acesso (${reason.ifEmpty { "403" }})."
-            code == 404 -> "O arquivo não existe mais no Google Drive."
-            code == 429 || code >= 500 -> "O Google Drive está indisponível agora. Tente de novo em instantes."
-            else -> "Erro do Google Drive ($code)."
+            code == 401 -> tr("O acesso ao Google expirou. Conecte a conta de novo.", "Access to Google expired. Connect the account again.", "El acceso a Google venció. Conecte la cuenta de nuevo.")
+            reason == "accessNotConfigured" -> tr("A API do Google Drive não está ativada no projeto do Google Cloud.", "The Google Drive API is not enabled in the Google Cloud project.", "La API de Google Drive no está activada en el proyecto de Google Cloud.")
+            reason == "storageQuotaExceeded" -> tr("Seu Google Drive está sem espaço.", "Your Google Drive is out of space.", "Su Google Drive no tiene espacio.")
+            code == 403 -> reason.ifEmpty { "403" }.let { tr("O Google Drive recusou o acesso ($it).", "Google Drive refused access ($it).", "Google Drive rechazó el acceso ($it).") }
+            code == 404 -> tr("O arquivo não existe mais no Google Drive.", "The file no longer exists in Google Drive.", "El archivo ya no existe en Google Drive.")
+            code == 429 || code >= 500 -> tr("O Google Drive está indisponível agora. Tente de novo em instantes.", "Google Drive is unavailable now. Try again in a moment.", "Google Drive no está disponible ahora. Intente de nuevo en unos instantes.")
+            else -> tr("Erro do Google Drive ($code).", "Google Drive error ($code).", "Error de Google Drive ($code).")
         }
         return DriveException(code, message)
     }

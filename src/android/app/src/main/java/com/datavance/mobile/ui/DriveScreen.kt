@@ -1,5 +1,6 @@
 package com.datavance.mobile.ui
 
+import com.datavance.mobile.core.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,41 +54,41 @@ fun DriveScreen(drive: DriveController, onOpen: (Analysis) -> Unit, modifier: Mo
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (drive.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        SectionCard("Conta do Google") {
+        SectionCard(tr("Conta do Google", "Google account", "Cuenta de Google")) {
             val email = drive.email
             Text(
-                email?.let { "Conectado como $it" }
-                    ?: "Conecte sua conta para guardar as análises no seu Google Drive. O DataVance só acessa os arquivos que ele mesmo criar.",
+                email?.let { tr("Conectado como $it", "Connected as $it", "Conectado como $it") }
+                    ?: tr("Conecte sua conta para guardar as análises no seu Google Drive. O DataVance só acessa os arquivos que ele mesmo criar.", "Connect your account to keep the analyses in your Google Drive. DataVance only accesses the files it creates.", "Conecte su cuenta para guardar los análisis en su Google Drive. DataVance solo accede a los archivos que él mismo crea."),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(12.dp))
             if (email == null) {
                 Button(onClick = { drive.connect() }, enabled = !drive.busy, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                    Text("Entrar com o Google")
+                    Text(tr("Entrar com o Google", "Sign in with Google", "Entrar con Google"))
                 }
             } else {
-                OutlinedButton(onClick = { drive.disconnect() }, enabled = !drive.busy) { Text("Sair desta conta") }
+                OutlinedButton(onClick = { drive.disconnect() }, enabled = !drive.busy) { Text(tr("Sair desta conta", "Sign out of this account", "Salir de esta cuenta")) }
             }
         }
 
         if (drive.email != null) {
             SectionCard(
-                "Análises salvas",
+                tr("Análises salvas", "Saved analyses", "Análisis guardados"),
                 action = {
                     IconButton(onClick = { drive.refresh() }, enabled = !drive.busy) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = "Atualizar lista")
+                        Icon(Icons.Outlined.Refresh, contentDescription = tr("Atualizar lista", "Refresh the list", "Actualizar la lista"))
                     }
                 },
             ) {
                 val files = drive.files
                 when {
-                    files == null -> Text(if (drive.busy) "Carregando…" else "Toque em atualizar para carregar a lista.")
-                    files.isEmpty() -> Text("Nenhuma análise salva ainda. Depois de calcular, toque em \"Salvar no Google Drive\".")
+                    files == null -> Text(if (drive.busy) tr("Carregando…", "Loading…", "Cargando…") else tr("Toque em atualizar para carregar a lista.", "Tap refresh to load the list.", "Toque actualizar para cargar la lista."))
+                    files.isEmpty() -> Text(tr("Nenhuma análise salva ainda. Depois de calcular, toque em \"Salvar no Google Drive\".", "No saved analyses yet. After calculating, tap \"Save to Google Drive\".", "Aún no hay análisis guardados. Después de calcular, toque \"Guardar en Google Drive\"."))
                     else -> Column {
                         files.forEachIndexed { i, f ->
                             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                             Column(
-                                Modifier.fillMaxWidth().clickable(enabled = !drive.busy, onClickLabel = "Abrir") { drive.open(f, onOpen) }
+                                Modifier.fillMaxWidth().clickable(enabled = !drive.busy, onClickLabel = tr("Abrir", "Open", "Abrir")) { drive.open(f, onOpen) }
                                     .padding(vertical = 12.dp),
                             ) {
                                 Text(f.name.removeSuffix(".txt"), style = MaterialTheme.typography.bodyLarge)
@@ -115,21 +116,21 @@ fun SaveToDriveButton(saved: SavedAnalysis?, kind: String, drive: DriveControlle
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.CloudUpload, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text(if (drive.busy) "Aguarde…" else "Salvar no Google Drive")
+            Text(if (drive.busy) tr("Aguarde…", "Please wait…", "Espere…") else tr("Salvar no Google Drive", "Save to Google Drive", "Guardar en Google Drive"))
         }
     }
 
     title?.let { current ->
         AlertDialog(
             onDismissRequest = { title = null },
-            title = { Text("Salvar no Google Drive") },
+            title = { Text(tr("Salvar no Google Drive", "Save to Google Drive", "Guardar en Google Drive")) },
             text = {
-                OutlinedTextField(current, { title = it.take(120) }, label = { Text("Nome da análise") }, singleLine = true)
+                OutlinedTextField(current, { title = it.take(120) }, label = { Text(tr("Nome da análise", "Name of the analysis", "Nombre del análisis")) }, singleLine = true)
             },
             confirmButton = {
-                TextButton(onClick = { title = null; drive.save(current.trim(), saved) }, enabled = current.isNotBlank()) { Text("Salvar") }
+                TextButton(onClick = { title = null; drive.save(current.trim(), saved) }, enabled = current.isNotBlank()) { Text(tr("Salvar", "Save", "Guardar")) }
             },
-            dismissButton = { TextButton(onClick = { title = null }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { title = null }) { Text(tr("Cancelar", "Cancel", "Cancelar")) } },
         )
     }
 }

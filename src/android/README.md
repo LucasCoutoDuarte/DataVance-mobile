@@ -1,39 +1,47 @@
 # DataVance Mobile (Android)
 
-Versão Android do DataVance. A interface é escrita em **Kotlin + Jetpack Compose (Material 3)**. Os cálculos usam **o mesmo motor estatístico em C++** da versão Windows (`src/core`), compilado para Android pelo NDK. Os números do celular saem, portanto, do mesmo código validado pelo `test_runner`.
+Versão Android do DataVance. A interface é escrita em **Kotlin + Jetpack Compose (Material 3)**. Os cálculos usam o motor estatístico em C++ da versão Windows, copiado para `native/core` e compilado pelo NDK.
 
 ## Estrutura
 
 ```
 src/android/
-├── app/
-│   ├── build.gradle.kts            Gradle do app (Compose + CMake/NDK)
-│   └── src/main/
-│       ├── cpp/
-│       │   ├── CMakeLists.txt      compila src/core/*.cpp + a ponte
-│       │   ├── dv_facade.h/.cpp    API C++ simples → JSON (sem JNI, testável no PC)
-│       │   └── jni_bridge.cpp      funções JNI chamadas pelo Kotlin
-│       └── java/com/datavance/mobile/
-│           ├── core/               NativeCore (JNI), modelos, leitura de arquivos e dados, formatação pt-BR
-│           └── ui/                 telas ANOVA, Descritiva, Regressão, gráficos (Canvas) e tema
-├── native-host-test/               teste da ponte C++ no Windows (MinGW do projeto)
+├── native/
+│   ├── core/                       motor estatístico, relatórios e manual em 3 idiomas (da versão Windows)
+│   ├── data/                       gravação de .docx, exemplos e estrutura do manual
+│   └── app/engine.h, engine.cpp    entrada única: texto + opções → resultado em JSON
+├── app/src/main/
+│   ├── cpp/                        CMakeLists.txt e a ponte JNI
+│   └── java/com/datavance/mobile/
+│       ├── core/                   Engine (chama o C++), seções, leitura de dados e arquivos
+│       ├── ui/                     telas, gráficos (Canvas), manual e assistente
+│       ├── drive/                  login e Google Drive
+│       └── ai/                     cliente do assistente e chave cifrada
+├── native-host-test/               teste do motor no Windows, sem Android
 └── settings.gradle.kts, build.gradle.kts, gradle.properties
 ```
 
-## O que já funciona (v0.3)
+O motor devolve blocos genéricos (texto, tabela, barras, linhas, dispersão, mapa de calor, histograma e croqui). Uma análise nova no C++ aparece na tela sem código próprio em Kotlin.
+
+## O que já funciona (v0.4)
 
 | Área | Conteúdo |
 |---|---|
-| ANOVA | DIC, DBC, quadrado latino (DQL) e fatorial A×B em DIC ou DBC, com parcelas perdidas em DBC, DQL e fatorial em DBC; quadro da ANOVA, CV, pressupostos (Shapiro-Wilk dos resíduos e Levene) e relatório completo do núcleo |
-| Fatorial A×B | Efeitos de A, B e da interação; médias de cada fator e, com interação significativa, desdobramento de A dentro de B e de B dentro de A; gráfico de interação |
-| Testes de médias | Tukey, Duncan, Scott-Knott, SNK, t (DMS), Bonferroni, Scheffé, Waller-Duncan e Games-Howell (este só no DIC), a 5% ou 1% |
-| Descritiva | Medidas-resumo, histograma, Shapiro-Wilk e Kolmogorov-Smirnov |
-| Regressão | Polinômios de 1º a 4º grau, R², R² ajustado, ANOVA da regressão, coeficientes com teste t, ponto de máximo/mínimo, r de Pearson e gráfico com a curva ajustada |
-| Dados | Abrir arquivo `.xlsx`, `.csv` ou `.txt`, com escolha da planilha e das colunas; colar do Excel, Google Planilhas ou Calc; vírgula decimal; `-` para valor ausente; exemplos embutidos |
-| Saída | Compartilhar o relatório em texto e os gráficos em PNG |
-| Google Drive | Entrar com a conta Google, salvar as análises na pasta `DataVance` e reabri-las. Exige o registro descrito em [GOOGLE_DRIVE.md](GOOGLE_DRIVE.md) |
+| ANOVA | 16 delineamentos: DIC, DBC, DQL, fatorial duplo e triplo, fatorial com tratamento adicional, parcelas subdivididas, medidas repetidas no tempo, análise conjunta e covariância (ANCOVA) |
+| Testes de médias | Tukey, Scott-Knott, Duncan, Dunnett, SNK, t, Bonferroni, Scheffé, Games-Howell e Waller-Duncan, a 5% ou 1% |
+| Complementos da ANOVA | Contrastes, número de repetições para o próximo ensaio, regressão nas doses, pressupostos e gráficos de resíduos |
+| Regressão | Polinomial, não linear e com platô |
+| Não paramétricos | Kruskal-Wallis, Mann-Whitney, Friedman, Bartlett e Cochran |
+| Outras análises | Descritiva, correlação (Pearson e Spearman), componentes principais (PCA) e AHP |
+| Croqui | Sorteio das parcelas, com semente, e envio da planilha para a ANOVA |
+| Dados | Abrir `.xlsx`, `.csv` ou `.txt`; colar da planilha; oito transformações; exemplos embutidos |
+| Saída | Relatório em Word ou texto, gráficos em PNG |
+| Google Drive | Salvar e reabrir análises. Exige o registro descrito em [GOOGLE_DRIVE.md](GOOGLE_DRIVE.md) |
+| Manual | 39 tópicos com busca; os que têm exemplo abrem a análise já preenchida |
+| Assistente de IA | Interpreta o relatório com um servidor compatível com OpenAI, no computador (LM Studio, Ollama, llama.cpp) ou na internet, e aponta números que não estão no relatório |
+| Idiomas | Português, inglês e espanhol |
 
-Ainda não estão no app: parcelas subdivididas, fatorial triplo, teste de Dunnett, testes não paramétricos e análise multivariada.
+Da versão Windows, ainda não estão no app: os formatos DBF, JSON, ARFF, ODS e XLS, a importação por endereço da internet, a exportação de gráficos em SVG e PDF, os ajustes de aparência dos gráficos e as figuras dentro do Word.
 
 ## Como organizar os dados
 
@@ -45,6 +53,8 @@ A primeira linha pode ser um cabeçalho. Também é aceito o formato com uma obs
 | DBC | `Trat  B1  B2  B3` | `Trat  Bloco  Valor` |
 | Fatorial | `Adubo  Dose  R1  R2  R3` | `Adubo  Dose  Bloco  Valor` |
 | DQL | croqui com `tratamento:valor` em cada parcela (`A:12  B:15  C:18`) | `Linha  Coluna  Trat  Valor` |
+
+Os demais delineamentos usam uma observação por linha. O botão **Usar exemplo** mostra as colunas de cada um.
 
 ## Como compilar
 
@@ -65,5 +75,5 @@ O APK sai em `app/build/outputs/apk/debug/`. O caminho do SDK fica em `local.pro
 
 ## Testes
 
-- **Ponte C++ (no Windows, sem Android):** `src\android\native-host-test\run.bat`. Usa o MinGW de `build_tools` ou o `g++` do PATH e compara ANOVA, quadrado latino e fatoriais com valores obtidos no R.
-- **Kotlin:** `.\gradlew.bat testDebugUnitTest` testa a leitura de dados e de arquivos, o formato das análises salvas e as chamadas ao Drive (contra um servidor local simulado).
+- **Motor em C++ (no Windows, sem Android):** `src\android\native-host-test\run.bat`. Usa o MinGW de `build_tools` ou o `g++` do PATH, roda todas as análises nos três idiomas e compara parte delas com valores do R.
+- **Kotlin:** `.\gradlew.bat testDebugUnitTest` testa a leitura de dados e arquivos, a conversão das tabelas, as análises salvas (inclusive de versões antigas) e as chamadas ao Drive e à IA, contra servidores locais simulados.

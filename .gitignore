@@ -15,6 +15,9 @@ local.properties
 .idea/
 *.iml
 
+# Programa Windows, mantido só no computador
+/Projeto/
+
 # Chaves de assinatura
 *.jks
 *.keystore

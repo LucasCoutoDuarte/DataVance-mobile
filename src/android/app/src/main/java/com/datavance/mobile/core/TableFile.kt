@@ -24,7 +24,7 @@ data class Sheet(val name: String, val rows: List<List<String>>) {
     val hasHeader: Boolean
         get() = rows.size > 1 && rows[0].none { DataParser.toNumber(it) != null } && rows[0].count { it.isNotBlank() } > columns / 2
 
-    fun columnName(i: Int): String = if (hasHeader && rows[0][i].isNotBlank()) rows[0][i] else "Coluna ${i + 1}"
+    fun columnName(i: Int): String = if (hasHeader && rows[0][i].isNotBlank()) rows[0][i] else tr("Coluna ${i + 1}", "Column ${i + 1}", "Columna ${i + 1}")
 
     /** Every cell below the header is a number or a missing value, and there is at least one number. */
     fun isNumeric(i: Int): Boolean {
@@ -36,9 +36,9 @@ data class Sheet(val name: String, val rows: List<List<String>>) {
 
     val numericColumns: List<Int> get() = (0 until columns).filter(::isNumeric)
 
-    /** X and Y for the regression, leaving out the lines where either is missing. */
+    /** X and Y for the regression, with their names when there are any, leaving out the lines where either is missing. */
     fun pairsText(x: Int, y: Int): String =
-        dataRows.filter { DataParser.toNumber(it[x]) != null && DataParser.toNumber(it[y]) != null }.joinToString("\n") { "${it[x]}\t${it[y]}" }
+        (if (hasHeader) "${columnName(x)}\t${columnName(y)}\n" else "") + dataRows.filter { DataParser.toNumber(it[x]) != null && DataParser.toNumber(it[y]) != null }.joinToString("\n") { "${it[x]}\t${it[y]}" }
 
     /** Text for the data field: the chosen columns, separated by tabs. */
     fun toText(cols: List<Int>, withHeader: Boolean = true): String =
@@ -56,16 +56,16 @@ object TableFile {
     private const val MAX_COLUMNS = 200
 
     fun read(input: InputStream): List<Sheet> {
-        val bytes = readLimited(input, MAX_BYTES, "O arquivo é grande demais (limite de 10 MB).")
-        if (bytes.isEmpty()) throw CalcException("O arquivo está vazio.")
+        val bytes = readLimited(input, MAX_BYTES, tr("O arquivo é grande demais (limite de 10 MB).", "The file is too large (limit of 10 MB).", "El archivo es demasiado grande (límite de 10 MB)."))
+        if (bytes.isEmpty()) throw CalcException(tr("O arquivo está vazio.", "The file is empty.", "El archivo está vacío."))
         val sheets = when {
             bytes.startsWith(0x50, 0x4B) -> readXlsx(bytes)
             bytes.startsWith(0xD0, 0xCF, 0x11, 0xE0) ->
-                throw CalcException("Este é um Excel antigo (.xls) ou protegido por senha. Salve como .xlsx sem senha e tente de novo.")
+                throw CalcException(tr("Este é um Excel antigo (.xls) ou protegido por senha. Salve como .xlsx sem senha e tente de novo.", "This is an old Excel file (.xls) or a password-protected one. Save it as .xlsx without a password and try again.", "Este es un Excel antiguo (.xls) o protegido con contraseña. Guárdelo como .xlsx sin contraseña e intente de nuevo."))
             else -> listOf(Sheet("", readText(decode(bytes))))
         }
         val clean = sheets.map { it.copy(rows = trimEmpty(it.rows)) }.filter { it.rows.isNotEmpty() }
-        if (clean.isEmpty()) throw CalcException("Não encontrei dados neste arquivo.")
+        if (clean.isEmpty()) throw CalcException(tr("Não encontrei dados neste arquivo.", "No data found in this file.", "No encontré datos en este archivo."))
         return clean
     }
 
@@ -74,7 +74,7 @@ object TableFile {
     private fun decode(bytes: ByteArray): String {
         if (bytes.startsWith(0xFF, 0xFE)) return String(bytes, 2, bytes.size - 2, Charsets.UTF_16LE)
         if (bytes.startsWith(0xFE, 0xFF)) return String(bytes, 2, bytes.size - 2, Charsets.UTF_16BE)
-        if (bytes.any { it.toInt() == 0 }) throw CalcException("Tipo de arquivo não aceito. Use .xlsx, .csv ou .txt.")
+        if (bytes.any { it.toInt() == 0 }) throw CalcException(tr("Tipo de arquivo não aceito. Use .xlsx, .csv ou .txt.", "File type not accepted. Use .xlsx, .csv or .txt.", "Tipo de archivo no aceptado. Use .xlsx, .csv o .txt."))
         val text = try {
             Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
         } catch (e: CharacterCodingException) {
@@ -144,15 +144,15 @@ object TableFile {
                     val wanted = name == "xl/workbook.xml" || name == "xl/_rels/workbook.xml.rels" ||
                         name == "xl/sharedStrings.xml" || (name.startsWith("xl/worksheets/") && name.endsWith(".xml"))
                     if (!wanted) continue
-                    val data = readLimited(zip, budget, "A planilha é grande demais para abrir no celular.")
+                    val data = readLimited(zip, budget, tr("A planilha é grande demais para abrir no celular.", "The spreadsheet is too large to open on the phone.", "La hoja es demasiado grande para abrirla en el teléfono."))
                     budget -= data.size
                     parts[name] = data
                 }
             }
         } catch (e: ZipException) {
-            throw CalcException("O arquivo está danificado ou não é uma planilha .xlsx.")
+            throw CalcException(tr("O arquivo está danificado ou não é uma planilha .xlsx.", "The file is damaged or is not an .xlsx spreadsheet.", "El archivo está dañado o no es una hoja .xlsx."))
         }
-        val workbook = parts["xl/workbook.xml"] ?: throw CalcException("Este arquivo não é uma planilha do Excel (.xlsx). Use .xlsx, .csv ou .txt.")
+        val workbook = parts["xl/workbook.xml"] ?: throw CalcException(tr("Este arquivo não é uma planilha do Excel (.xlsx). Use .xlsx, .csv ou .txt.", "This file is not an Excel spreadsheet (.xlsx). Use .xlsx, .csv or .txt.", "Este archivo no es una hoja de Excel (.xlsx). Use .xlsx, .csv o .txt."))
         try {
             val targets = HashMap<String, String>()
             parts["xl/_rels/workbook.xml.rels"]?.let {
@@ -169,7 +169,7 @@ object TableFile {
             return sheets.mapNotNull { (name, path) -> parts[path]?.let { Sheet(name, sheetRows(it, strings)) } }
         } catch (e: SAXException) {
             // The handlers' own messages travel inside the SAX exception
-            throw (e.exception as? CalcException) ?: CalcException("Não consegui ler esta planilha: o conteúdo está danificado.")
+            throw (e.exception as? CalcException) ?: CalcException(tr("Não consegui ler esta planilha: o conteúdo está danificado.", "This spreadsheet could not be read: its content is damaged.", "No pude leer esta hoja: el contenido está dañado."))
         }
     }
 
@@ -226,14 +226,14 @@ object TableFile {
                     "c" -> {
                         val value = cellValue(type, text.toString(), strings)
                         if (value.isNotEmpty()) {
-                            if (col >= MAX_COLUMNS) throw CalcException("A planilha tem colunas demais (limite de $MAX_COLUMNS).")
+                            if (col >= MAX_COLUMNS) throw CalcException(tr("A planilha tem colunas demais (limite de $MAX_COLUMNS).", "The spreadsheet has too many columns (limit of $MAX_COLUMNS).", "La hoja tiene demasiadas columnas (límite de $MAX_COLUMNS)."))
                             while (row.size <= col) row += ""
                             row[col] = value
                         }
                         col++
                     }
                     "row" -> if (row.isNotEmpty()) {
-                        if (rows.size >= MAX_ROWS) throw CalcException("O arquivo tem linhas demais (limite de $MAX_ROWS).")
+                        if (rows.size >= MAX_ROWS) throw CalcException(tr("O arquivo tem linhas demais (limite de $MAX_ROWS).", "The file has too many rows (limit of $MAX_ROWS).", "El archivo tiene demasiadas filas (límite de $MAX_ROWS)."))
                         rows += row
                     }
                 }
@@ -280,7 +280,7 @@ object TableFile {
     ) {
         // Office never writes a DTD; refusing it rules out entity expansion attacks
         if (String(xml, 0, minOf(xml.size, 2048), Charsets.ISO_8859_1).contains("<!DOCTYPE", ignoreCase = true))
-            throw CalcException("Não consegui ler esta planilha: conteúdo não permitido.")
+            throw CalcException(tr("Não consegui ler esta planilha: conteúdo não permitido.", "This spreadsheet could not be read: content not allowed.", "No pude leer esta hoja: contenido no permitido."))
         val factory = SAXParserFactory.newInstance().apply { isNamespaceAware = true }
         factory.newSAXParser().parse(
             ByteArrayInputStream(xml),
@@ -296,9 +296,9 @@ object TableFile {
     /** Drops empty rows and the empty columns, and pads every row to the same width. */
     private fun trimEmpty(rows: List<List<String>>): List<List<String>> {
         val full = rows.filter { r -> r.any { it.isNotBlank() } }
-        if (full.size > MAX_ROWS) throw CalcException("O arquivo tem linhas demais (limite de $MAX_ROWS).")
+        if (full.size > MAX_ROWS) throw CalcException(tr("O arquivo tem linhas demais (limite de $MAX_ROWS).", "The file has too many rows (limit of $MAX_ROWS).", "El archivo tiene demasiadas filas (límite de $MAX_ROWS)."))
         val width = full.maxOfOrNull { it.size } ?: 0
-        if (width > MAX_COLUMNS) throw CalcException("O arquivo tem colunas demais (limite de $MAX_COLUMNS).")
+        if (width > MAX_COLUMNS) throw CalcException(tr("O arquivo tem colunas demais (limite de $MAX_COLUMNS).", "The file has too many columns (limit of $MAX_COLUMNS).", "El archivo tiene demasiadas columnas (límite de $MAX_COLUMNS)."))
         val used = (0 until width).filter { c -> full.any { it.getOrNull(c)?.isNotBlank() == true } }
         return full.map { r -> used.map { r.getOrNull(it).orEmpty() } }
     }
