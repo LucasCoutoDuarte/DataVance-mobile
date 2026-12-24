@@ -68,7 +68,7 @@ Maiúsculas e acentos não fazem diferença. A resposta pode ter qualquer nome (
 O limite é de 10 MB, 5000 linhas e 200 colunas por arquivo.
 
 ## Guardar
-Depois de calcular, **Salvar no Google Drive** guarda os dados, as opções e o relatório na pasta DataVance do seu Drive. Abra de novo pela aba **Drive**.
+Depois de calcular, **Salvar no Google Drive** guarda os dados, as opções e o relatório na pasta DataVance do seu Drive. Abra de novo pela aba **Drive**. O ícone de lixeira ao lado de cada análise a exclui; ela fica até 30 dias na lixeira do Drive.
 
 > Arquivos .xls antigos, .ods ou de outros programas precisam ser salvos antes como .xlsx ou .csv.
 )M" },

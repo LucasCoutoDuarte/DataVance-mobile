@@ -2,11 +2,11 @@
 
 App Android para análise estatística de experimentos, direto no celular, em português, inglês e espanhol. Os cálculos são feitos no próprio aparelho, pelo mesmo motor em C++ da versão DataVance para Windows.
 
-> **Situação:** versão 0.4.0, em testes. Ainda não está na Play Store.
+> **Situação:** versão 0.4.1, em testes. Ainda não está na Play Store.
 
 ## Instalar no celular
 
-**[⬇ Baixar o APK (versão 0.4.0, 27 MB)](https://github.com/LucasCoutoDuarte/DataVance-mobile/raw/main/apk/DataVance-Mobile-0.4.0.apk)**
+**[⬇ Baixar o APK (versão 0.4.1, 27 MB)](https://github.com/LucasCoutoDuarte/DataVance-mobile/raw/main/apk/DataVance-Mobile-0.4.1.apk)**
 
 1. Abra esta página no celular (Android 8.0 ou mais novo) e toque no link acima.
 2. Abra o arquivo baixado. Se o Android pedir, permita que o navegador instale apps.
@@ -24,7 +24,7 @@ Esta é uma versão de teste. O login com o Google só funciona, por enquanto, p
 - **Outras análises:** descritiva, correlação, componentes principais (PCA) e AHP.
 - **Croqui:** sorteia as parcelas e leva a planilha para a ANOVA.
 - **Dados:** abre `.xlsx`, `.csv` e `.txt`, aceita dados colados da planilha e faz transformações.
-- **Resultados:** relatório em Word ou texto, gráficos em PNG e análises salvas no Google Drive do próprio usuário.
+- **Resultados:** relatório em Word ou texto, gráficos em PNG e análises salvas no Google Drive do próprio usuário, que podem ser reabertas ou excluídas.
 - **Manual** com busca e exemplos prontos.
 - **Assistente de IA** opcional, que escreve a interpretação do relatório. Usa um modelo no seu computador ou um provedor da internet, com a sua chave.
 

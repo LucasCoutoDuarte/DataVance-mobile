@@ -36,7 +36,7 @@ O motor devolve blocos genéricos (texto, tabela, barras, linhas, dispersão, ma
 | Croqui | Sorteio das parcelas, com semente, e envio da planilha para a ANOVA |
 | Dados | Abrir `.xlsx`, `.csv` ou `.txt`; colar da planilha; oito transformações; exemplos embutidos |
 | Saída | Relatório em Word ou texto, gráficos em PNG |
-| Google Drive | Salvar e reabrir análises. Exige o registro descrito em [GOOGLE_DRIVE.md](GOOGLE_DRIVE.md) |
+| Google Drive | Salvar, reabrir e excluir análises (vão para a lixeira do Drive). Exige o registro descrito em [GOOGLE_DRIVE.md](GOOGLE_DRIVE.md) |
 | Manual | 39 tópicos com busca; os que têm exemplo abrem a análise já preenchida |
 | Assistente de IA | Interpreta o relatório com um servidor compatível com OpenAI, no computador (LM Studio, Ollama, llama.cpp) ou na internet, e aponta números que não estão no relatório |
 | Idiomas | Português, inglês e espanhol |

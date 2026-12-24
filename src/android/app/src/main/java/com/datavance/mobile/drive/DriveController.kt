@@ -74,6 +74,12 @@ class DriveController(private val context: Context, private val scope: Coroutine
         onOpen(AnalysisFile.decode(withDrive { it.download(file.id) }))
     }
 
+    fun delete(file: DriveFile) = run {
+        withDrive { it.trash(file.id) }
+        files = files?.filter { it.id != file.id }
+        message = tr("Análise movida para a lixeira do Google Drive.", "Analysis moved to the Google Drive trash.", "Análisis movido a la papelera de Google Drive.")
+    }
+
     /** Forgets the account on this phone; the files stay in Drive. */
     fun disconnect() {
         prefs.edit().remove("email").apply()

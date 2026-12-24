@@ -42,6 +42,15 @@ class DriveApi(private val token: String, private val base: String = "https://ww
         return file(o)
     }
 
+    /** Moves the file to Drive's trash, where the user can still recover it. A file that is already gone is fine. */
+    fun trash(id: String) {
+        try {
+            request("POST", "/drive/v3/files/${enc(id)}?fields=id", "application/json; charset=UTF-8", """{"trashed":true}""", override = "PATCH")
+        } catch (e: DriveException) {
+            if (e.code != 404) throw e
+        }
+    }
+
     private fun folderId(): String {
         query(tagged("folder")).firstOrNull()?.let { return it.id }
         val meta = JSONObject()
@@ -73,13 +82,14 @@ class DriveApi(private val token: String, private val base: String = "https://ww
 
     private fun file(o: JSONObject) = DriveFile(o.getString("id"), o.getString("name"), o.optString("modifiedTime"))
 
-    private fun request(method: String, path: String, contentType: String? = null, body: String? = null): String {
+    private fun request(method: String, path: String, contentType: String? = null, body: String? = null, override: String? = null): String {
         val c = URL(base + path).openConnection() as HttpURLConnection
         try {
             c.requestMethod = method
             c.connectTimeout = 15_000
             c.readTimeout = 30_000
             c.setRequestProperty("Authorization", "Bearer $token")
+            if (override != null) c.setRequestProperty("X-HTTP-Method-Override", override)     // HttpURLConnection has no PATCH in Java
             if (body != null) {
                 val bytes = body.toByteArray(Charsets.UTF_8)
                 c.doOutput = true

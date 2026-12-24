@@ -67,7 +67,7 @@ The Portuguese and Spanish names (Trat, Bloco, Bloque, Dosis and others) work as
 The limit is 10 MB, 5000 rows and 200 columns per file.
 
 ## Saving
-After calculating, **Save to Google Drive** keeps the data, the options and the report in the DataVance folder of your Drive. Open it again in the **Drive** tab.
+After calculating, **Save to Google Drive** keeps the data, the options and the report in the DataVance folder of your Drive. Open it again in the **Drive** tab. The trash icon next to each analysis deletes it; it stays in the Drive trash for up to 30 days.
 
 > Old .xls files, .ods or files from other programs must be saved as .xlsx or .csv first.
 )M" },

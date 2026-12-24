@@ -98,6 +98,24 @@ class DriveApiTest {
     }
 
     @Test
+    fun deletingMovesToTheTrash() {
+        reply = { 200 to """{"id":"a1"}""" }
+        api.trash("a1")
+        assertTrue(seen[0].line.startsWith("POST /drive/v3/files/a1?"))
+        assertEquals("PATCH", seen[0].headers["x-http-method-override"])
+        assertEquals("""{"trashed":true}""", seen[0].body)
+        reply = { 404 to "" }
+        api.trash("gone")
+        reply = { 503 to "" }
+        try {
+            api.trash("a1")
+            throw AssertionError("sem erro")
+        } catch (e: DriveException) {
+            assertEquals(503, e.code)
+        }
+    }
+
+    @Test
     fun errorsBecomeReadableMessages() {
         reply = { 403 to """{"error":{"code":403,"errors":[{"reason":"accessNotConfigured"}]}}""" }
         assertTrue(failure().message!!.contains("não está ativada"))

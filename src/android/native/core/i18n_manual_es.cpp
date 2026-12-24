@@ -67,7 +67,7 @@ Los nombres en portugués y en inglés (Bloco, Block, Treat, Dose y otros) tambi
 El límite es de 10 MB, 5000 filas y 200 columnas por archivo.
 
 ## Guardar
-Después de calcular, **Guardar en Google Drive** guarda los datos, las opciones y el informe en la carpeta DataVance de su Drive. Ábralo de nuevo en la pestaña **Drive**.
+Después de calcular, **Guardar en Google Drive** guarda los datos, las opciones y el informe en la carpeta DataVance de su Drive. Ábralo de nuevo en la pestaña **Drive**. El icono de papelera junto a cada análisis lo elimina; queda hasta 30 días en la papelera de Drive.
 
 > Los archivos .xls antiguos, .ods o de otros programas deben guardarse antes como .xlsx o .csv.
 )M" },

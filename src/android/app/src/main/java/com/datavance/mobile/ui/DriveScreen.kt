@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.datavance.mobile.core.Analysis
 import com.datavance.mobile.core.SavedAnalysis
 import com.datavance.mobile.drive.DriveController
+import com.datavance.mobile.drive.DriveFile
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -47,6 +49,7 @@ import java.time.format.DateTimeParseException
 
 @Composable
 fun DriveScreen(drive: DriveController, onOpen: (Analysis) -> Unit, modifier: Modifier = Modifier) {
+    var deleting by remember { mutableStateOf<DriveFile?>(null) }
     LaunchedEffect(Unit) { if (drive.email != null && drive.files == null) drive.refresh() }
 
     Column(
@@ -87,12 +90,18 @@ fun DriveScreen(drive: DriveController, onOpen: (Analysis) -> Unit, modifier: Mo
                     else -> Column {
                         files.forEachIndexed { i, f ->
                             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-                            Column(
-                                Modifier.fillMaxWidth().clickable(enabled = !drive.busy, onClickLabel = tr("Abrir", "Open", "Abrir")) { drive.open(f, onOpen) }
-                                    .padding(vertical = 12.dp),
-                            ) {
-                                Text(f.name.removeSuffix(".txt"), style = MaterialTheme.typography.bodyLarge)
-                                Text(localDate(f.modified), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val name = f.name.removeSuffix(".txt")
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(
+                                    Modifier.weight(1f).clickable(enabled = !drive.busy, onClickLabel = tr("Abrir", "Open", "Abrir")) { drive.open(f, onOpen) }
+                                        .padding(vertical = 12.dp),
+                                ) {
+                                    Text(name, style = MaterialTheme.typography.bodyLarge)
+                                    Text(localDate(f.modified), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                IconButton(onClick = { deleting = f }, enabled = !drive.busy) {
+                                    Icon(Icons.Outlined.DeleteOutline, contentDescription = tr("Excluir $name", "Delete $name", "Eliminar $name"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                             }
                         }
                     }
@@ -100,6 +109,27 @@ fun DriveScreen(drive: DriveController, onOpen: (Analysis) -> Unit, modifier: Mo
             }
         }
     }
+
+    deleting?.let { f -> DeleteDialog(f, onDismiss = { deleting = null }) { deleting = null; drive.delete(f) } }
+}
+
+@Composable
+private fun DeleteDialog(file: DriveFile, onDismiss: () -> Unit, onDelete: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Excluir análise?", "Delete analysis?", "¿Eliminar análisis?")) },
+        text = {
+            Text(
+                "\"${file.name.removeSuffix(".txt")}\" " + tr(
+                    "vai para a lixeira do seu Google Drive. Você pode recuperá-la por lá em até 30 dias.",
+                    "goes to the trash of your Google Drive. You can recover it there for up to 30 days.",
+                    "irá a la papelera de su Google Drive. Puede recuperarlo allí durante un máximo de 30 días.",
+                ),
+            )
+        },
+        confirmButton = { TextButton(onClick = onDelete) { Text(tr("Excluir", "Delete", "Eliminar"), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancelar", "Cancel", "Cancelar")) } },
+    )
 }
 
 /** Button shown under a result; asks for a name and saves (connecting the account first when needed). */
