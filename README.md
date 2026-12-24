@@ -4,6 +4,16 @@ App Android para análise estatística de experimentos: ANOVA, testes de médias
 
 > **Situação:** versão 0.3.0, em testes. Ainda não está na Play Store.
 
+## Instalar no celular
+
+**[⬇ Baixar o APK (versão 0.3.0, 22 MB)](https://github.com/LucasCoutoDuarte/DataVance-mobile/raw/main/apk/DataVance-Mobile-0.3.0.apk)**
+
+1. Abra esta página no celular (Android 8.0 ou mais novo) e toque no link acima.
+2. Abra o arquivo baixado. Se o Android pedir, permita que o navegador instale apps.
+3. Toque em **Instalar**. O Play Protect pode avisar que não conhece o app, porque ele não vem da Play Store.
+
+Esta é uma versão de teste. O login com o Google só funciona, por enquanto, para as contas cadastradas como usuários de teste. As análises, a abertura de arquivos e o compartilhamento funcionam sem login.
+
 ## O que o app faz
 
 - **ANOVA:** inteiramente casualizado (DIC), blocos ao acaso (DBC), quadrado latino (DQL) e fatorial A×B em DIC ou DBC, com desdobramento da interação.
@@ -43,6 +53,7 @@ O login com o Google só funciona em um APK cuja assinatura esteja registrada no
 ## Estrutura
 
 ```
+apk/            instalador do app
 src/
 ├── core/       motor estatístico em C++, compartilhado com a versão Windows
 ├── data/       conjuntos de dados de exemplo
