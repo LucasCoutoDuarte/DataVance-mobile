@@ -841,7 +841,7 @@ Se escrever só um número (5), saem T1 a T5.
 - **Pergunta livre:** responde a uma pergunta sobre o relatório.
 
 ## IA no seu computador
-O relatório não sai da sua rede. No computador, abra o LM Studio ou o Ollama com um modelo baixado e libere o acesso pela rede local. No app, em **Configurar**, use o endereço do computador na rede Wi-Fi, por exemplo http://192.168.0.10:1234/v1.
+O relatório não sai da sua rede. A conexão não é criptografada: use só em uma rede de confiança; o app pede confirmação a cada vez que é aberto. No computador, abra o LM Studio ou o Ollama com um modelo baixado e libere o acesso pela rede local. No app, em **Configurar**, use o endereço do computador na rede Wi-Fi, por exemplo http://192.168.0.10:1234/v1.
 
 ## IA na nuvem
 OpenAI, Google Gemini, Groq, DeepSeek e OpenRouter pedem uma chave de API, criada no site do provedor, e podem cobrar pelo uso. O relatório, o contexto e a pergunta são enviados pela internet. O app pede a sua autorização na primeira vez que usa cada servidor. A chave fica cifrada no celular.

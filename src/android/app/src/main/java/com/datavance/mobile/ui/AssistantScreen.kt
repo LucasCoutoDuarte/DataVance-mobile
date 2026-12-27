@@ -57,8 +57,8 @@ class AssistantController(val settings: AiSettings, private val scope: Coroutine
             error = e.message
             return
         }
-        if (permitted) settings.allow(server.host)
-        else if (!server.local && !settings.allowed(server.host)) {
+        if (permitted) settings.allow(server)
+        else if (!settings.allowed(server)) {
             asking = server
             return
         }
@@ -182,7 +182,8 @@ fun AssistantScreen(a: AssistantController, outcome: Outcome?, modifier: Modifie
         AlertDialog(
             onDismissRequest = { a.asking = null },
             title = { Text(tr("Enviar para ${server.host}?", "Send to ${server.host}?", "¿Enviar a ${server.host}?")) },
-            text = { Text(tr("O relatório, com nomes de tratamentos e resultados, o contexto e a pergunta vão pela internet para este servidor. O provedor pode guardar o texto e cobrar pelo uso. O app não pergunta de novo para este servidor.", "The report, with treatment names and results, the context and the question go over the internet to this server. The provider may keep the text and charge for use. The app will not ask again for this server.", "El informe, con nombres de tratamientos y resultados, el contexto y la pregunta van por internet a este servidor. El proveedor puede guardar el texto y cobrar por el uso. La app no volverá a preguntar para este servidor.")) },
+            text = { Text(if (!server.encrypted) tr("A conexão com este computador não é criptografada. O relatório, o contexto, a pergunta e a chave de API, se houver, podem ser lidos por quem estiver na mesma rede. Envie só em uma rede de confiança. O app pergunta de novo quando for reaberto.", "The connection to this computer is not encrypted. The report, the context, the question and the API key, if any, can be read by others on the same network. Send only on a network you trust. The app asks again after it is reopened.", "La conexión con esta computadora no está cifrada. El informe, el contexto, la pregunta y la clave de API, si hay, pueden ser leídos por quien esté en la misma red. Envíe solo en una red de confianza. La app vuelve a preguntar cuando se abra de nuevo.")
+                else tr("O relatório, com nomes de tratamentos e resultados, o contexto e a pergunta vão pela internet para este servidor. O provedor pode guardar o texto e cobrar pelo uso. O app não pergunta de novo para este servidor.", "The report, with treatment names and results, the context and the question go over the internet to this server. The provider may keep the text and charge for use. The app will not ask again for this server.", "El informe, con nombres de tratamientos y resultados, el contexto y la pregunta van por internet a este servidor. El proveedor puede guardar el texto y cobrar por el uso. La app no volverá a preguntar para este servidor.")) },
             confirmButton = { TextButton(onClick = { a.asking = null; outcome?.let { a.send(it.report, permitted = true) } }) { Text(tr("Permitir e enviar", "Allow and send", "Permitir y enviar")) } },
             dismissButton = { TextButton(onClick = { a.asking = null }) { Text(tr("Cancelar", "Cancel", "Cancelar")) } },
         )
@@ -199,6 +200,7 @@ private fun SettingsDialog(a: AssistantController, onClose: () -> Unit) {
     var key by remember(provider) { mutableStateOf("") }
     var models by remember(provider) { mutableStateOf<List<String>>(emptyList()) }
     var error by remember(provider) { mutableStateOf<String?>(null) }
+    val open = remember(url) { runCatching { Server.of(url) }.getOrNull()?.let { !it.encrypted && !it.onPhone } ?: false }
     val stored = remember(provider, url) { runCatching { settings.key(provider, Server.of(url).host) }.getOrNull() }
 
     fun checked(use: (Server) -> Unit) = try {
@@ -219,6 +221,7 @@ private fun SettingsDialog(a: AssistantController, onClose: () -> Unit) {
                     supportingText = if (provider.url.startsWith("http://")) ({ Text(tr("Troque pelo IP do computador na rede Wi-Fi.", "Replace it with the IP of the computer on the Wi-Fi network.", "Cámbiela por la IP de la computadora en la red Wi-Fi.")) }) else null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 )
+                if (open) Note(tr("Conexão sem criptografia: use só em uma rede de confiança.", "Connection without encryption: use it only on a network you trust.", "Conexión sin cifrado: úsela solo en una red de confianza."))
                 OutlinedTextField(
                     key, { key = it }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     label = { Text(if (provider.needsKey) tr("Chave de API", "API key", "Clave de API") else tr("Chave de API (se houver)", "API key (if any)", "Clave de API (si hay)")) },

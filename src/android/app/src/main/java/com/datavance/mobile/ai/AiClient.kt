@@ -5,7 +5,9 @@ import com.datavance.mobile.core.tr
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URISyntaxException
@@ -32,6 +34,11 @@ class Provider(val id: String, val name: String, val url: String, val needsKey: 
 
 /** The address of a server, checked before anything is sent to it. */
 class Server private constructor(val url: String, val host: String, val local: Boolean) {
+    val encrypted: Boolean get() = url.startsWith("https:", ignoreCase = true)
+
+    /** The server runs on this phone: nothing goes over a network. */
+    val onPhone: Boolean get() = host == "localhost" || host == "[::1]" || local && host.startsWith("127.")
+
     companion object {
         fun of(address: String): Server {
             val clean = address.trim().trimEnd('/')
@@ -106,7 +113,7 @@ class AiClient(private val server: Server, private val key: String?, private val
             }
             val code = c.responseCode
             val stream = if (code in 200..299) c.inputStream else c.errorStream
-            return code to (stream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: "")
+            return code to (stream?.use(::readText) ?: "")
         } catch (e: IOException) {
             throw AiException(
                 if (server.local) tr("Não consegui falar com ${server.host}. O celular está na mesma rede Wi-Fi do computador e o servidor aceita a rede local?", "Could not reach ${server.host}. Is the phone on the same Wi-Fi network as the computer, and does the server accept the local network?", "No pude comunicarme con ${server.host}. ¿El teléfono está en la misma red Wi-Fi que la computadora y el servidor acepta la red local?")
@@ -114,6 +121,17 @@ class AiClient(private val server: Server, private val key: String?, private val
             )
         } finally {
             c.disconnect()
+        }
+    }
+
+    private fun readText(input: InputStream): String {
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(16 * 1024)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) return out.toString("UTF-8")
+            if (out.size() + n > MAX_ANSWER) throw AiException(tr("A resposta do servidor é grande demais.", "The answer of the server is too large.", "La respuesta del servidor es demasiado grande."))
+            out.write(buf, 0, n)
         }
     }
 
@@ -140,5 +158,6 @@ class AiClient(private val server: Server, private val key: String?, private val
 
     private companion object {
         const val MAX_TOKENS = 1500
+        const val MAX_ANSWER = 4 * 1024 * 1024
     }
 }

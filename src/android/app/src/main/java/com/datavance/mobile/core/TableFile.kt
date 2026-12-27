@@ -3,7 +3,7 @@ package com.datavance.mobile.core
 import org.xml.sax.Attributes
 import org.xml.sax.InputSource
 import org.xml.sax.SAXException
-import org.xml.sax.helpers.DefaultHandler
+import org.xml.sax.ext.DefaultHandler2
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -52,6 +52,10 @@ data class Sheet(val name: String, val rows: List<List<String>>) {
 object TableFile {
     const val MAX_BYTES = 10 * 1024 * 1024
     private const val MAX_XML = 60 * 1024 * 1024
+    private const val MAX_IGNORED = 300L * 1024 * 1024      // images and other parts, only unpacked to get past them
+    private const val MAX_CELL = 32_767                     // the limit of Excel itself
+    private const val MAX_TEXT = 20_000_000                 // a long shared text can be repeated in every cell
+    private const val MAX_DIGITS = 100                      // reading a number takes quadratic time in its digits
     private const val MAX_ROWS = 5000
     private const val MAX_COLUMNS = 200
 
@@ -138,13 +142,23 @@ object TableFile {
         try {
             ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
                 var budget = MAX_XML
+                var ignored = 0L
+                val buf = ByteArray(16 * 1024)
                 while (true) {
                     val e = zip.nextEntry ?: break
                     val name = e.name.trimStart('/')
                     val wanted = name == "xl/workbook.xml" || name == "xl/_rels/workbook.xml.rels" ||
                         name == "xl/sharedStrings.xml" || (name.startsWith("xl/worksheets/") && name.endsWith(".xml"))
-                    if (!wanted) continue
-                    val data = readLimited(zip, budget, tr("A planilha é grande demais para abrir no celular.", "The spreadsheet is too large to open on the phone.", "La hoja es demasiado grande para abrirla en el teléfono."))
+                    if (!wanted) {
+                        while (true) {
+                            val n = zip.read(buf)
+                            if (n < 0) break
+                            ignored += n
+                            if (ignored > MAX_IGNORED) throw tooLarge()
+                        }
+                        continue
+                    }
+                    val data = readLimited(zip, budget, tooLarge().message!!)
                     budget -= data.size
                     parts[name] = data
                 }
@@ -172,6 +186,8 @@ object TableFile {
             throw (e.exception as? CalcException) ?: CalcException(tr("Não consegui ler esta planilha: o conteúdo está danificado.", "This spreadsheet could not be read: its content is damaged.", "No pude leer esta hoja: el contenido está dañado."))
         }
     }
+
+    private fun tooLarge() = CalcException(tr("A planilha é grande demais para abrir no celular.", "The spreadsheet is too large to open on the phone.", "La hoja es demasiado grande para abrirla en el teléfono."))
 
     private fun sharedStrings(xml: ByteArray): List<String> {
         val out = mutableListOf<String>()
@@ -203,6 +219,7 @@ object TableFile {
         val rows = mutableListOf<List<String>>()
         var row = mutableListOf<String>()
         var col = 0
+        var total = 0L
         var type = ""
         val text = StringBuilder()
         var inValue = false
@@ -225,6 +242,8 @@ object TableFile {
                     "v", "t" -> inValue = false
                     "c" -> {
                         val value = cellValue(type, text.toString(), strings)
+                        total += value.length
+                        if (value.length > MAX_CELL || total > MAX_TEXT) throw tooLarge()
                         if (value.isNotEmpty()) {
                             if (col >= MAX_COLUMNS) throw CalcException(tr("A planilha tem colunas demais (limite de $MAX_COLUMNS).", "The spreadsheet has too many columns (limit of $MAX_COLUMNS).", "La hoja tiene demasiadas columnas (límite de $MAX_COLUMNS)."))
                             while (row.size <= col) row += ""
@@ -253,6 +272,7 @@ object TableFile {
     /** Excel stores 12.3 as 12.300000000000001: keep the 15 digits it shows, with decimal comma. */
     private fun number(raw: String): String {
         if (raw.isEmpty()) return ""
+        if (raw.length > MAX_DIGITS) return raw
         val v = raw.toBigDecimalOrNull() ?: return raw
         val r = v.round(MathContext(15)).stripTrailingZeros()
         return (if (r.signum() == 0) BigDecimal.ZERO else r).let { if (it.scale() in -20..20) it.toPlainString() else it.toString() }.replace('.', ',')
@@ -278,19 +298,42 @@ object TableFile {
         onText: (String) -> Unit = {},
         onEnd: (String) -> Unit = {},
     ) {
-        // Office never writes a DTD; refusing it rules out entity expansion attacks
-        if (String(xml, 0, minOf(xml.size, 2048), Charsets.ISO_8859_1).contains("<!DOCTYPE", ignoreCase = true))
-            throw CalcException(tr("Não consegui ler esta planilha: conteúdo não permitido.", "This spreadsheet could not be read: content not allowed.", "No pude leer esta hoja: contenido no permitido."))
-        val factory = SAXParserFactory.newInstance().apply { isNamespaceAware = true }
-        factory.newSAXParser().parse(
-            ByteArrayInputStream(xml),
-            object : DefaultHandler() {
+        // Office never writes a DTD; refusing it rules out entity expansion attacks. The bytes are searched and the parser is asked too
+        if (hasDoctype(xml)) throw notAllowed()
+        val handler =
+            object : DefaultHandler2() {
+                override fun startDTD(name: String?, publicId: String?, systemId: String?): Unit = throw SAXException(notAllowed())
                 override fun startElement(uri: String?, localName: String, qName: String?, attributes: Attributes) = onStart(localName, attributes)
                 override fun characters(ch: CharArray, start: Int, length: Int) = onText(String(ch, start, length))
                 override fun endElement(uri: String?, localName: String, qName: String?) = onEnd(localName)
                 override fun resolveEntity(publicId: String?, systemId: String?) = InputSource(ByteArrayInputStream(ByteArray(0)))
-            },
-        )
+            }
+        val parser = SAXParserFactory.newInstance().apply { isNamespaceAware = true }.newSAXParser()
+        try {
+            parser.setProperty("http://xml.org/sax/properties/lexical-handler", handler)
+        } catch (e: SAXException) {
+            // A parser without this property: the search in the bytes remains
+        }
+        parser.parse(ByteArrayInputStream(xml), handler)
+    }
+
+    private fun notAllowed() = CalcException(tr("Não consegui ler esta planilha: conteúdo não permitido.", "This spreadsheet could not be read: content not allowed.", "No pude leer esta hoja: contenido no permitido."))
+
+    /** Looks at the whole file, in UTF-8 or UTF-16 (whose zero bytes are skipped). In data the "<" is always escaped. */
+    private fun hasDoctype(xml: ByteArray): Boolean {
+        val mark = "<!DOCTYPE"
+        var at = 0
+        for (b in xml) {
+            val c = b.toInt()
+            if (c == 0) continue
+            at = when {
+                c.toChar().uppercaseChar() == mark[at] -> at + 1
+                c == '<'.code -> 1
+                else -> 0
+            }
+            if (at == mark.length) return true
+        }
+        return false
     }
 
     /** Drops empty rows and the empty columns, and pads every row to the same width. */

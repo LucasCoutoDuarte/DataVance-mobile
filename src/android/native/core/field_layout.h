@@ -152,7 +152,7 @@ inline FieldLayout generate(Design d, const Factor& fa, const Factor& fb, int r,
     int t = a * b;
     if (a < 2 || (two && b < 2)) { L.error = two ? tr("rep.informe_pelo_menos_2_niveis_em_cada_fator") : tr("rep.informe_pelo_menos_2_tratamentos"); return L; }
     if (d != Design::DQL && r < 2) { L.error = tr("rep.informe_pelo_menos_2_repeticoes_ou_blocos"); return L; }
-    if (t > 400 || (long)t * std::max(r, 1) > 5000) { L.error = tr("rep.experimento_grande_demais_para_o_croqui"); return L; }
+    if (t > 400 || (long long)t * std::max(r, 1) > 5000) { L.error = tr("rep.experimento_grande_demais_para_o_croqui"); return L; }
     RRandom rng(seed);
     auto combo = [&](int k, Plot& p) { p.a = two ? k / b : k; p.b = two ? k % b : -1; };
 

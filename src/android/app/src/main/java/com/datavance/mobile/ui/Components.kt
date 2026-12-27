@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import com.datavance.mobile.core.CalcException
 import com.datavance.mobile.core.Choice
 import com.datavance.mobile.core.Engine
 import com.datavance.mobile.core.tr
@@ -180,6 +181,8 @@ fun ReportCard(report: String, subject: String) {
                         try {
                             val bytes = withContext(Dispatchers.Default) { Engine.docx(report) }
                             shareFile(context, bytes, fileName(subject) + ".docx", DOCX)
+                        } catch (e: CalcException) {
+                            Toast.makeText(context, e.message, Toast.LENGTH_LONG).show()
                         } catch (e: IOException) {
                             Toast.makeText(context, tr("Não foi possível criar o arquivo.", "The file could not be created.", "No fue posible crear el archivo."), Toast.LENGTH_LONG).show()
                         } finally {
@@ -226,6 +229,12 @@ fun sharePng(context: Context, bitmap: Bitmap, name: String) {
     val out = ByteArrayOutputStream()
     bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
     shareFile(context, out.toByteArray(), "$name.png", "image/png")
+}
+
+/** Reports and charts already shared; one of the last day may still be in use by the app that received it. */
+fun cleanExports(context: Context) {
+    val limit = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
+    File(context.cacheDir, "exports").listFiles()?.forEach { if (it.lastModified() < limit) it.delete() }
 }
 
 fun shareFile(context: Context, bytes: ByteArray, name: String, mime: String) {

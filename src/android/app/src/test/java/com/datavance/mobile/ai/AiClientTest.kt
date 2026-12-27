@@ -84,6 +84,21 @@ class AiClientTest {
     }
 
     @Test
+    fun hugeAnswersAreRefused() {
+        serve(200 to "x".repeat(5 * 1024 * 1024)) { s -> assertTrue(error { AiClient(s, null).models() }.contains("grande demais")) }
+    }
+
+    @Test
+    fun openConnectionsAreRecognized() {
+        fun flags(url: String) = Server.of(url).let { it.encrypted to it.onPhone }
+        assertEquals(false to false, flags("http://192.168.0.10:1234/v1"))
+        assertEquals(false to true, flags("http://127.0.0.1:1234/v1"))
+        assertEquals(false to true, flags("http://localhost:1234/v1"))
+        assertEquals(true to false, flags("https://127.example.com/v1"))
+        assertEquals(true to false, flags("https://api.openai.com/v1"))
+    }
+
+    @Test
     fun modelsAreListedInOrder() {
         serve(200 to """{"data":[{"id":"models/z"},{"id":"a"}]}""") { assertEquals(listOf("a", "z"), AiClient(it, null).models()) }
     }

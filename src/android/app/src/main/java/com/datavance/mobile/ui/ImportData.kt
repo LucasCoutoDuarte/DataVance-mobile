@@ -66,6 +66,8 @@ fun ImportButton(kind: ImportKind, onError: (String) -> Unit, onImport: (text: S
                 throw e
             } catch (e: CalcException) {
                 onError(e.message ?: tr("Não foi possível abrir o arquivo.", "The file could not be opened.", "No fue posible abrir el archivo."))
+            } catch (e: OutOfMemoryError) {
+                onError(tr("O arquivo é grande demais para a memória do celular.", "The file is too large for the memory of the phone.", "El archivo es demasiado grande para la memoria del teléfono."))
             } catch (e: Exception) {
                 onError(tr("Não foi possível abrir o arquivo. Se ele estiver na nuvem, baixe-o no celular e tente de novo.", "The file could not be opened. If it is in the cloud, download it to the phone and try again.", "No fue posible abrir el archivo. Si está en la nube, descárguelo en el teléfono e intente de nuevo."))
             } finally {

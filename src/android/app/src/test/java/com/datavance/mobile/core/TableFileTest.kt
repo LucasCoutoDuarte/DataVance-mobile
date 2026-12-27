@@ -66,6 +66,41 @@ class TableFileTest {
         assertEquals("Dose\tProdução\n0\t20\n50\tNA\n100\t31,5", s.toText(listOf(1, 2)))
     }
 
+    private fun refused(sheet: ByteArray): String {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { z ->
+            fun put(n: String, b: ByteArray) { z.putNextEntry(ZipEntry(n)); z.write(b); z.closeEntry() }
+            put("xl/workbook.xml", """<workbook xmlns:r="rel"><sheets><sheet name="S" r:id="r1"/></sheets></workbook>""".toByteArray())
+            put("xl/_rels/workbook.xml.rels", """<Relationships><Relationship Id="r1" Target="worksheets/s.xml"/></Relationships>""".toByteArray())
+            put("xl/worksheets/s.xml", sheet)
+        }
+        return try { "accepted: " + read(out.toByteArray()).toString().take(200) } catch (e: CalcException) { e.message!! }
+    }
+
+    @Test
+    fun hostileSpreadsheetsAreRefused() {
+        val dtd = "<!DOCTYPE x [<!ENTITY a \"ENT\">]>"
+        val body = """<worksheet><sheetData><row><c t="str"><v>&a;</v></c></row></sheetData></worksheet>"""
+        assertTrue(refused(("<!--" + "x".repeat(3000) + "-->" + dtd + body).toByteArray()).contains("permitido"))
+        assertTrue(refused(("\uFEFF" + dtd + body).toByteArray(Charsets.UTF_16LE)).contains("permitido"))
+        assertTrue(refused(("\uFEFF" + dtd + body).toByteArray(Charsets.UTF_16BE)).contains("permitido"))
+        assertTrue(refused(("<" + dtd + body).toByteArray()).contains("permitido"))
+        fun number(digits: Int) = """<worksheet><sheetData><row><c><v>${"9".repeat(digits)}</v></c></row></sheetData></worksheet>""".toByteArray()
+        val start = System.nanoTime()
+        assertTrue(refused(number(2_000_000)).contains("grande demais"))
+        assertTrue(refused(number(30_000)).startsWith("accepted"))
+        assertTrue("too slow", System.nanoTime() - start < 5_000_000_000)
+        // The same long text in many cells
+        val long = "x".repeat(30_000)
+        val cells = "<row>" + "<c t=\"s\"><v>0</v></c>".repeat(100) + "</row>"
+        try {
+            read(workbook(cells.repeat(10), "<si><t>$long</t></si>"))
+            throw AssertionError("accepted")
+        } catch (e: CalcException) {
+            assertTrue(e.message!!.contains("grande demais"))
+        }
+    }
+
     @Test
     fun unsupportedFilesExplainWhy() {
         val xls = byteArrayOf(0xD0.toByte(), 0xCF.toByte(), 0x11, 0xE0.toByte(), 0, 0)

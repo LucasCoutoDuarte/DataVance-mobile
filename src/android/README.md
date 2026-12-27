@@ -71,7 +71,16 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat assembleDebug
 ```
 
-O APK sai em `app/build/outputs/apk/debug/`. O caminho do SDK fica em `local.properties` (`sdk.dir=...`), que é próprio de cada máquina. O APK de release sai sem assinatura e precisa de uma chave antes de ser instalado ou publicado.
+O APK sai em `app/build/outputs/apk/debug/`. O caminho do SDK fica em `local.properties` (`sdk.dir=...`), que é próprio de cada máquina. 
+
+O APK de depuração serve só para testes: quem conecta o celular por USB consegue ler os dados do app. Para distribuir, gere e assine a versão de release:
+
+```powershell
+.\gradlew.bat assembleRelease
+powershell -ExecutionPolicy Bypass -File .\assinar-release.ps1
+```
+
+Na primeira vez, o script cria a chave em `%USERPROFILE%\DataVance-chave`, fora do projeto, e pede uma senha. O APK assinado vai para `bin/` e o SHA-1 aparece no fim: cadastre-o no Google Cloud, como em [GOOGLE_DRIVE.md](GOOGLE_DRIVE.md). Guarde uma cópia da chave e da senha, porque sem elas não dá para atualizar o app.
 
 ## Testes
 

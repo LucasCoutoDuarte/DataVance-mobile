@@ -13,7 +13,7 @@ O app só consegue entrar na conta Google depois de ser registrado uma vez no Go
    - Nome do pacote: `com.datavance.mobile`
    - SHA-1: `7A:DF:B9:BD:FE:17:7F:55:AB:BA:45:1B:7E:A1:70:CC:A2:7A:5C:EB`
 
-Esse SHA-1 é o da chave de teste deste computador. Um APK assinado com outra chave (outro computador, versão de release ou Play Store) precisa de mais um cliente Android, com o SHA-1 dele.
+Esse SHA-1 é o da chave de teste deste computador. Um APK assinado com outra chave (outro computador, versão de release ou Play Store) precisa de mais um cliente Android, com o SHA-1 dele. O script `assinar-release.ps1` mostra o SHA-1 da versão de release.
 
 Enquanto o projeto estiver em **Teste**, só os usuários de teste entram (até 100), e a autorização vence a cada 7 dias. Para liberar a todos, use **Publicar app**. O escopo `drive.file` é classificado pelo Google como não confidencial e pede só a verificação básica.
 

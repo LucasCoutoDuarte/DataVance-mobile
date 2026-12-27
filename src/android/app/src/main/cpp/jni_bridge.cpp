@@ -2,6 +2,7 @@
 // Every text travels as UTF-8 bytes, independent of JNI's "modified UTF-8".
 #include <jni.h>
 
+#include <exception>
 #include <string>
 
 #include "engine.h"
@@ -21,6 +22,17 @@ std::string to_string(JNIEnv* env, jbyteArray arr) {
     return s;
 }
 
+// A C++ exception must not cross into Java, where it would close the app
+template <class F>
+jbyteArray guarded(JNIEnv* env, F call) {
+    try {
+        return call();
+    } catch (...) {
+        if (!env->ExceptionCheck()) env->ThrowNew(env->FindClass("java/lang/IllegalStateException"), "native engine failure");
+        return nullptr;
+    }
+}
+
 } // namespace
 
 extern "C" {
@@ -28,6 +40,7 @@ extern "C" {
 // options: key and value of each one, all ended by a zero byte
 JNIEXPORT jbyteArray JNICALL
 Java_com_datavance_mobile_core_NativeCore_run(JNIEnv* env, jobject, jint lang, jbyteArray kind, jbyteArray text, jbyteArray options) {
+  return guarded(env, [&] {
     dv::OptionMap map;
     std::string packed = to_string(env, options);
     for (size_t p = 0; p < packed.size();) {
@@ -37,11 +50,12 @@ Java_com_datavance_mobile_core_NativeCore_run(JNIEnv* env, jobject, jint lang, j
         p = v + 1;
     }
     return to_bytes(env, dv::run(lang, to_string(env, kind), to_string(env, text), map));
+  });
 }
 
 JNIEXPORT jbyteArray JNICALL
 Java_com_datavance_mobile_core_NativeCore_docx(JNIEnv* env, jobject, jint lang, jbyteArray report) {
-    return to_bytes(env, dv::docx(lang, to_string(env, report)));
+    return guarded(env, [&] { return to_bytes(env, dv::docx(lang, to_string(env, report))); });
 }
 
 } // extern "C"

@@ -74,11 +74,18 @@ object Engine {
     fun unknownNumbers(answer: String, sources: String): List<String> =
         checked(call("check", answer, mapOf("sources" to sources))).getJSONArray("numbers").strings()
 
-    fun docx(report: String): ByteArray = NativeCore.docx(Lang.index, report.toByteArray())
+    fun docx(report: String): ByteArray = native { NativeCore.docx(Lang.index, report.toByteArray()) }
 
     private fun call(kind: String, text: String, options: Map<String, String>): String {
         val packed = options.entries.joinToString("") { "${it.key}\u0000${it.value.replace("\u0000", "")}\u0000" }
-        return NativeCore.run(Lang.index, kind.toByteArray(), text.toByteArray(), packed.toByteArray()).toString(Charsets.UTF_8)
+        return native { NativeCore.run(Lang.index, kind.toByteArray(), text.toByteArray(), packed.toByteArray()) }.toString(Charsets.UTF_8)
+    }
+
+    /** The bridge turns a failure of the C++ code, such as lack of memory, into this exception. */
+    private fun native(call: () -> ByteArray): ByteArray = try {
+        call()
+    } catch (e: IllegalStateException) {
+        throw CalcException(tr("O cálculo não coube na memória do celular.", "The calculation did not fit in the memory of the phone.", "El cálculo no cupo en la memoria del teléfono."))
     }
 
     internal fun parseOutcome(json: String): Outcome {

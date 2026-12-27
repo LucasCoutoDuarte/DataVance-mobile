@@ -58,8 +58,16 @@ class AiSettings(context: Context) {
         e.apply()
     }
 
-    fun allowed(host: String) = host in prefs.getStringSet("allowed", emptySet()).orEmpty()
-    fun allow(host: String) = prefs.edit().putStringSet("allowed", prefs.getStringSet("allowed", emptySet()).orEmpty() + host).apply()
+    /**
+     * With https the permission is kept. Without it, it lasts until the app is closed: on another Wi-Fi
+     * network the same address can be the computer of someone else.
+     */
+    fun allowed(s: Server) = s.onPhone || s.host in if (s.encrypted) prefs.getStringSet("allowed", emptySet()).orEmpty() else openHosts
+
+    fun allow(s: Server) {
+        if (s.encrypted) prefs.edit().putStringSet("allowed", prefs.getStringSet("allowed", emptySet()).orEmpty() + s.host).apply()
+        else openHosts += s.host
+    }
 
     private fun secret(): SecretKey {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -73,6 +81,7 @@ class AiSettings(context: Context) {
     }
 
     private companion object {
+        val openHosts = mutableSetOf<String>()
         const val ALIAS = "datavance_ai"
         const val CIPHER = "AES/GCM/NoPadding"
     }

@@ -2,15 +2,17 @@
 
 App Android para análise estatística de experimentos, direto no celular, em português, inglês e espanhol. Os cálculos são feitos no próprio aparelho, pelo mesmo motor em C++ da versão DataVance para Windows.
 
-> **Situação:** versão 0.4.1, em testes. Ainda não está na Play Store.
+> **Situação:** versão 0.4.2, em testes. Ainda não está na Play Store.
 
 ## Instalar no celular
 
-**[⬇ Baixar o APK (versão 0.4.1, 27 MB)](https://github.com/LucasCoutoDuarte/DataVance-mobile/raw/main/apk/DataVance-Mobile-0.4.1.apk)**
+**[⬇ Baixar o APK (versão 0.4.2, 11 MB)](https://github.com/LucasCoutoDuarte/DataVance-mobile/raw/main/apk/DataVance-Mobile-0.4.2.apk)**
 
 1. Abra esta página no celular (Android 8.0 ou mais novo) e toque no link acima.
 2. Abra o arquivo baixado. Se o Android pedir, permita que o navegador instale apps.
 3. Toque em **Instalar**. O Play Protect pode avisar que não conhece o app, porque ele não vem da Play Store.
+
+**Já tem o app?** A assinatura mudou na versão 0.4.2. Desinstale a versão 0.4.1 ou anterior antes de instalar esta. As análises salvas no Google Drive continuam lá; a configuração do assistente de IA precisa ser refeita.
 
 Esta é uma versão de teste. O login com o Google só funciona, por enquanto, para as contas cadastradas como usuários de teste. As análises, a abertura de arquivos e o compartilhamento funcionam sem login.
 
@@ -52,6 +54,8 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 
 O APK sai em `src/android/app/build/outputs/apk/debug/`. O app pede Android 8.0 ou mais novo.
 
+Para distribuir, gere a versão de release e assine-a com a sua chave: veja [src/android/README.md](src/android/README.md#como-compilar).
+
 O login com o Google só funciona em um APK cuja assinatura esteja registrada no Google Cloud. Quem compilar o próprio APK deve seguir [src/android/GOOGLE_DRIVE.md](src/android/GOOGLE_DRIVE.md). O restante do app funciona sem isso.
 
 ## Estrutura
@@ -75,7 +79,7 @@ O segundo comando precisa do `g++` (MinGW) no PATH.
 
 ## Privacidade
 
-Os dados são processados no celular. O Google Drive é opcional, e o app só enxerga nele os arquivos que ele mesmo criou. O assistente de IA também é opcional: ao usá-lo com um provedor da internet, o relatório é enviado a ele, e o app pede permissão antes do primeiro envio. A chave fica cifrada no aparelho.
+Os dados são processados no celular. O Google Drive é opcional, e o app só enxerga nele os arquivos que ele mesmo criou. O assistente de IA também é opcional: ao usá-lo com um provedor da internet, o relatório é enviado a ele, e o app pede permissão antes do primeiro envio. Com um modelo no computador da rede local, a conexão não é criptografada: o app avisa e pede confirmação a cada vez que é aberto. A chave fica cifrada no aparelho.
 
 ## Licença
 

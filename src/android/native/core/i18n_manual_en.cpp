@@ -833,7 +833,7 @@ If you write only a number (5), you get T1 to T5.
 - **Free question:** answers a question about the report.
 
 ## AI on your computer
-The report does not leave your network. On the computer, open LM Studio or Ollama with a downloaded model and allow access from the local network. In the app, under **Settings**, use the address of the computer on the Wi-Fi network, for example http://192.168.0.10:1234/v1.
+The report does not leave your network. The connection is not encrypted, so use it only on a network you trust; the app asks for confirmation each time it is opened. On the computer, open LM Studio or Ollama with a downloaded model and allow access from the local network. In the app, under **Settings**, use the address of the computer on the Wi-Fi network, for example http://192.168.0.10:1234/v1.
 
 ## AI in the cloud
 OpenAI, Google Gemini, Groq, DeepSeek and OpenRouter require an API key, created on the site of the provider, and may charge for use. The report, the context and the question are sent over the internet. The app asks for your permission the first time it uses each server. The key is stored encrypted on the phone.
