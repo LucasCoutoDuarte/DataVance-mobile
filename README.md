@@ -12,8 +12,6 @@ App Android para análise estatística de experimentos, direto no celular, em po
 2. Abra o arquivo baixado. Se o Android pedir, permita que o navegador instale apps.
 3. Toque em **Instalar**. O Play Protect pode avisar que não conhece o app, porque ele não vem da Play Store.
 
-**Já tem o app?** A assinatura mudou na versão 0.4.2. Desinstale a versão 0.4.1 ou anterior antes de instalar esta. As análises salvas no Google Drive continuam lá; a configuração do assistente de IA precisa ser refeita.
-
 Esta é uma versão de teste. O login com o Google só funciona, por enquanto, para as contas cadastradas como usuários de teste. As análises, a abertura de arquivos e o compartilhamento funcionam sem login.
 
 ## O que o app faz
