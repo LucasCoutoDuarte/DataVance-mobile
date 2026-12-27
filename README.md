@@ -7,9 +7,9 @@ Os cálculos são feitos no próprio aparelho, pelo mesmo motor em C++ da versã
 **[⬇ Baixar o APK (versão 0.4.2, 11 MB)](https://github.com/LucasCoutoDuarte/DataVance-mobile/raw/main/apk/DataVance-Mobile-0.4.2.apk)** · Android 8.0 ou mais novo · em testes, ainda fora da Play Store
 
 <p align="center">
-  <img src="docs/prints/home.png" width="230" alt="Tela inicial com a lista de análises">
-  <img src="docs/prints/anova_medias.png" width="230" alt="Gráfico de médias com erro padrão e letras do teste de Tukey">
-  <img src="docs/prints/croqui.png" width="230" alt="Croqui de um ensaio em blocos com as parcelas sorteadas">
+  <img src="docs/prints/home.png" width="32%" alt="Tela inicial com a lista de análises">
+  <img src="docs/prints/anova_medias.png" width="32%" alt="Gráfico de médias com erro padrão e letras do teste de Tukey">
+  <img src="docs/prints/croqui.png" width="32%" alt="Croqui de um ensaio em blocos com as parcelas sorteadas">
 </p>
 
 **Nesta página:** [Instalar](#instalar-no-celular) · [Primeiros passos](#primeiros-passos) · [Recursos](#como-funciona-cada-recurso) · [Para cientistas](#como-o-app-ajuda-cientistas) · [Limites](#o-que-o-app-não-faz) · [Privacidade](#privacidade) · [Para desenvolvedores](#para-desenvolvedores)
@@ -52,7 +52,7 @@ O login com o Google só funciona, por enquanto, para as contas cadastradas como
 
 ### Entrada de dados
 
-<img src="docs/prints/anova_dados.png" width="240" align="right" alt="Campo de dados com uma tabela de oito tratamentos e quatro blocos">
+<img src="docs/prints/anova_dados.png" width="36%" align="right" alt="Campo de dados com uma tabela de oito tratamentos e quatro blocos">
 
 - **Colar ou digitar:** copie as células do Excel ou do Google Planilhas e cole no campo. Vírgula e ponto decimal são aceitos.
 - **Abrir arquivo:** lê `.xlsx`, `.csv` e `.txt` de até 10 MB, 5000 linhas e 200 colunas. Você escolhe a aba e as colunas e vê uma prévia antes de importar.
@@ -68,9 +68,9 @@ O formato de cada delineamento está em [Como organizar os dados](src/android/RE
 ### ANOVA e testes de médias
 
 <p>
-  <img src="docs/prints/anova_quadro.png" width="230" alt="Quadro da ANOVA e tabela de comparação de médias">
-  <img src="docs/prints/anova_press.png" width="230" alt="Testes de pressupostos e gráfico de resíduos">
-  <img src="docs/prints/fatorial.png" width="230" alt="Gráfico de interação de um fatorial">
+  <img src="docs/prints/anova_quadro.png" width="32%" alt="Quadro da ANOVA e tabela de comparação de médias">
+  <img src="docs/prints/anova_press.png" width="32%" alt="Testes de pressupostos e gráfico de resíduos">
+  <img src="docs/prints/fatorial.png" width="32%" alt="Gráfico de interação de um fatorial">
 </p>
 
 A ANOVA separa a variação dos dados entre tratamentos, blocos e erro, e testa se os tratamentos diferem. O teste de médias mostra quais diferem: médias com a mesma letra não se distinguem.
@@ -84,7 +84,7 @@ A ANOVA separa a variação dos dados entre tratamentos, blocos e erro, e testa 
 
 ### Regressão
 
-<img src="docs/prints/regressao.png" width="240" align="right" alt="Curva quadrática ajustada à produtividade em função da dose">
+<img src="docs/prints/regressao.png" width="36%" align="right" alt="Curva quadrática ajustada à produtividade em função da dose">
 
 Ajusta uma curva que descreve a resposta (Y) em função de uma quantidade (X), como dose, lâmina de água ou idade.
 
@@ -99,7 +99,7 @@ O resultado traz a equação, o R², os erros padrão dos parâmetros e a curva 
 
 ### Testes não paramétricos
 
-<img src="docs/prints/naoparam.png" width="240" align="right" alt="Resultado do teste de Kruskal-Wallis com comparações duas a duas">
+<img src="docs/prints/naoparam.png" width="36%" align="right" alt="Resultado do teste de Kruskal-Wallis com comparações duas a duas">
 
 Trabalham com a ordem dos valores, e não com os valores em si. Servem para notas e escalas, como severidade de doença, e para dados que não ficam normais nem depois de transformados.
 
@@ -113,7 +113,7 @@ Trabalham com a ordem dos valores, e não com os valores em si. Servem para nota
 
 ### Estatística descritiva
 
-<img src="docs/prints/descritiva.png" width="240" align="right" alt="Teste de normalidade e histograma da massa de frutos">
+<img src="docs/prints/descritiva.png" width="36%" align="right" alt="Teste de normalidade e histograma da massa de frutos">
 
 Resume cada variável: média, mediana, quartis, variância, desvio padrão, erro padrão, CV, assimetria e curtose. Traz ainda o histograma e dois testes de normalidade, Shapiro-Wilk e Lilliefors.
 
@@ -123,7 +123,7 @@ Aceita uma variável ou várias, uma por coluna. É um bom primeiro passo para a
 
 ### Correlação
 
-<img src="docs/prints/correlacao.png" width="240" align="right" alt="Mapa de calor com as correlações entre cinco variáveis">
+<img src="docs/prints/correlacao.png" width="36%" align="right" alt="Mapa de calor com as correlações entre cinco variáveis">
 
 Mede quanto duas variáveis variam juntas, de -1 a 1, para todos os pares da tabela. O mapa de calor mostra as relações fortes de relance: azul para positivas, vermelho para negativas.
 
@@ -135,7 +135,7 @@ Mede quanto duas variáveis variam juntas, de -1 a 1, para todos os pares da tab
 
 ### Componentes principais (PCA)
 
-<img src="docs/prints/pca.png" width="240" align="right" alt="Gráfico dos escores das observações nos dois primeiros componentes">
+<img src="docs/prints/pca.png" width="36%" align="right" alt="Gráfico dos escores das observações nos dois primeiros componentes">
 
 Junta variáveis correlacionadas em poucos eixos. No exemplo do print, dois eixos guardam 93,6% da variação de quatro variáveis.
 
@@ -147,7 +147,7 @@ Use a matriz de correlação quando as variáveis tiverem unidades diferentes.
 
 ### AHP
 
-<img src="docs/prints/ahp.png" width="240" align="right" alt="Pesos de quatro critérios calculados pelo AHP">
+<img src="docs/prints/ahp.png" width="36%" align="right" alt="Pesos de quatro critérios calculados pelo AHP">
 
 Transforma comparações entre critérios, feitas aos pares numa escala de 1 a 9, em pesos que somam 100%. Ajuda a justificar uma escolha, como a de uma área, um fornecedor ou um equipamento.
 
@@ -157,7 +157,7 @@ O app calcula também a razão de consistência. Até 0,10, os julgamentos são 
 
 ### Croqui e sorteio
 
-<img src="docs/prints/croqui.png" width="240" align="right" alt="Croqui em blocos casualizados com quatro cultivares">
+<img src="docs/prints/croqui.png" width="36%" align="right" alt="Croqui em blocos casualizados com quatro cultivares">
 
 Sorteia os tratamentos nas parcelas antes da instalação e desenha a área.
 
@@ -171,7 +171,7 @@ O sorteio tem uma **semente**, um número que o repete. Anote-a no protocolo, e 
 
 ### Relatório e gráficos
 
-<img src="docs/prints/relatorio.png" width="240" align="right" alt="Gráfico Q-Q e botões para gerar o relatório em Word ou texto">
+<img src="docs/prints/relatorio.png" width="36%" align="right" alt="Gráfico Q-Q e botões para gerar o relatório em Word ou texto">
 
 No fim de cada resultado fica o relatório completo.
 
@@ -185,7 +185,7 @@ O relatório começa com a **leitura dos dados**: que colunas foram usadas e qua
 
 ### Google Drive
 
-<img src="docs/prints/drive.png" width="240" align="right" alt="Aba Drive com o botão Entrar com o Google">
+<img src="docs/prints/drive.png" width="36%" align="right" alt="Aba Drive com o botão Entrar com o Google">
 
 Opcional. Depois de calcular, **Salvar no Google Drive** guarda os dados, as opções e o relatório na pasta DataVance do seu próprio Drive.
 
@@ -195,7 +195,7 @@ Na aba **Drive** você reabre uma análise, com os dados e as opções de volta 
 
 ### Manual
 
-<img src="docs/prints/manual.png" width="240" align="right" alt="Lista de tópicos do manual com campo de busca">
+<img src="docs/prints/manual.png" width="36%" align="right" alt="Lista de tópicos do manual com campo de busca">
 
 Explica, sem internet, como escolher o delineamento, montar a tabela, ler o quadro da ANOVA e interpretar o p-valor. Tem busca, glossário e exemplos.
 
@@ -205,7 +205,7 @@ Cada tópico de análise diz quando usar o método, como ler o resultado e quais
 
 ### Assistente de IA (opcional)
 
-<img src="docs/prints/assistente.png" width="240" align="right" alt="Aba do assistente com as opções interpretar, redigir, pressupostos e pergunta livre">
+<img src="docs/prints/assistente.png" width="36%" align="right" alt="Aba do assistente com as opções interpretar, redigir, pressupostos e pergunta livre">
 
 Lê o último relatório e escreve um texto sobre ele: interpreta, redige parágrafos para artigo, comenta os pressupostos ou responde a uma pergunta. A IA não calcula nada; os números são sempre do DataVance.
 
